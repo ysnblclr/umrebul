@@ -7,6 +7,8 @@ Umre turu arama platformu. Python 3.12 (FastAPI, SQLite), sade JavaScript arayü
 - Her iş kendi dalında yapılır ve bir PR ile gelir. `main`'e doğrudan commit atılmaz.
 - PR'ı `tools/merge_gate.py` birleştirir: testler, Docker imajı, IronBee QA ve CodeRabbit incelemesi geçince. Elle birleştirme yalnızca
   kapı bunu istediğinde ve depo sahibinin onayıyla yapılır (`.github/`, `.coderabbit.yaml` ya da kapının kendisi değiştiyse).
+- PR hazır olunca ve sonraki her push'tan sonra PR'a `@coderabbitai full review` yorumu yazılır (10 yıldızın altında kendiliğinden
+  başlamaz). Kota sınırlı: commit'leri biriktirip tek seferde gönder.
 - CodeRabbit ve IronBee bulguları aynı PR'da düzeltilir. Yanlış bulguya nedeni yazılarak yanıt verilir, yorum öyle kapatılır.
 - Kurallar ve kurulum: docs/CI.md
 

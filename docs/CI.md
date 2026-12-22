@@ -32,7 +32,9 @@ Hesap açmak, uygulama yetkisi vermek ve anahtar girmek depo sahibinin işidir. 
 
 [github.com/apps/coderabbitai](https://github.com/apps/coderabbitai) adresinden yalnızca bu depoya kurun. Ayarlar `.coderabbit.yaml` içinde.
 
-Bu depo herkese açık olduğu için inceleme ücretsizdir. Depo özele alınırsa satır satır inceleme ücretli plan ister; ücretsiz planda
+Bu depo herkese açık olduğu için inceleme ücretsizdir, ama CodeRabbit 10 yıldızın altındaki depolarda incelemeyi kendiliğinden
+başlatmaz: PR hazır olunca (ve sonraki her push'tan sonra) PR'a `@coderabbitai full review` yazılır. Yazılmazsa kontrol "skipped"
+kalır ve kapı açılmaz. 10 yıldızdan sonra kendiliğinden çalışır. Depo özele alınırsa satır satır inceleme ücretli plan ister; ücretsiz planda
 yalnızca özet yazar ve kapı açılmaz.
 
 ### 2. IronBee
