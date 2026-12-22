@@ -1,0 +1,55 @@
+{
+ "version": "1",
+ "agency": "Örnek Turizm",
+ "tours": [
+  {
+   "id": "ex-101",
+   "title": "14 Günlük Yürüme Mesafeli Umre",
+   "url": "https://ornek.test/umre/101",
+   "start_date": "2026-11-20",
+   "days": 14,
+   "currency": "USD",
+   "prices": {
+    "2": 2050,
+    "3": 1990,
+    "4": 1890
+   },
+   "departure_city": "Ankara",
+   "airline": "THY",
+   "direct_flight": true,
+   "mecca_hotel": {
+    "name": "Hilton Suites Makkah",
+    "stars": 5,
+    "distance_m": 150
+   },
+   "medina_hotel": {
+    "name": "Dar Al Taqwa",
+    "stars": 5,
+    "distance_m": 50
+   },
+   "mecca_nights": 9,
+   "medina_nights": 4,
+   "meal_plan": "Yarım pansiyon",
+   "included": [
+    "Vize",
+    "Uçak bileti",
+    "Transferler",
+    "Rehberlik"
+   ],
+   "excluded": [
+    "Yurt dışı çıkış harcı"
+   ]
+  },
+  {
+   "id": "ex-102",
+   "title": "Ramazan Umresi (son 15 gün)",
+   "url": "https://ornek.test/umre/102",
+   "start_date": "2027-02-20",
+   "end_date": "2027-03-07",
+   "currency": "EUR",
+   "prices": {
+    "4": 2300
+   }
+  }
+ ]
+}

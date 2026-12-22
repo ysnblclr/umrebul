@@ -1,0 +1,18 @@
+# İmaja yalnızca çalışması gerekenler girer
+.venv
+.git
+.claude
+.pytest_cache
+**/__pycache__
+**/*.pyc
+data
+tests
+tools
+docs
+research/*
+!research/ilk20.json
+*.bat
+*.md
+pytest.ini
+requirements-dev.txt
+web/tokens.json

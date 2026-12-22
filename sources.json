@@ -1,0 +1,308 @@
+{
+ "_aciklama": "Taranacak umre kaynakları. size_rank: research/ilk20.json büyüklük sırası (tools/rank_firms.py). sikayetvar: Şikayetvar marka adresi. Yeni site: python -m umrebul.crawl --add https://site.com. Kaldırmak için enabled=false.",
+ "sources": [
+  {
+   "id": "diyanet",
+   "name": "Diyanet İşleri Başkanlığı",
+   "base_url": "https://hacumre.diyanet.gov.tr",
+   "start_urls": [
+    "https://hacumre.diyanet.gov.tr/Detay/829/"
+   ],
+   "follow_details": false,
+   "max_pages": 12,
+   "note": "Resmi kurum; tur programları PDF broşür olarak yayınlanıyor"
+  },
+  {
+   "id": "hisar",
+   "name": "Hisar Turizm",
+   "size_rank": 1,
+   "sikayetvar": "hisar-turizm",
+   "base_url": "https://hisarturizm.com.tr",
+   "start_urls": [
+    "https://hisarturizm.com.tr/umre-fiyatlari/"
+   ],
+   "follow_details": false,
+   "note": "THY: hac ve umrede en fazla yolcu taşıyan özel acente ödülü"
+  },
+  {
+   "id": "isra",
+   "name": "İsra Turizm",
+   "size_rank": 2,
+   "sikayetvar": "isra-turizm",
+   "base_url": "https://isratur.com.tr",
+   "start_urls": [
+    "https://isratur.com.tr/tr"
+   ],
+   "follow_links": true,
+   "link_keywords": [
+    "umre-turu"
+   ],
+   "max_pages": 20,
+   "follow_details": false
+  },
+  {
+   "id": "amade",
+   "name": "Amade Turizm",
+   "size_rank": 3,
+   "sikayetvar": "amade-turizm",
+   "base_url": "https://amadeturizm.com.tr",
+   "start_urls": [
+    "https://amadeturizm.com.tr/hizmetler-detay/umre-turlari/"
+   ],
+   "follow_details": true,
+   "max_details": 12
+  },
+  {
+   "id": "ikram",
+   "name": "İkram Turizm",
+   "size_rank": 4,
+   "sikayetvar": "ikram-turizm",
+   "base_url": "https://www.ikramturizm.com.tr",
+   "start_urls": [
+    "https://www.ikramturizm.com.tr"
+   ],
+   "follow_details": true,
+   "max_details": 10
+  },
+  {
+   "id": "alkis",
+   "name": "Alkış Turizm",
+   "size_rank": 5,
+   "sikayetvar": "alkis-turizm",
+   "base_url": "https://www.alkistur.com",
+   "start_urls": [
+    "https://www.alkistur.com/umre"
+   ],
+   "follow_details": true,
+   "max_details": 12
+  },
+  {
+   "id": "elci",
+   "name": "Elçi Tur",
+   "size_rank": 6,
+   "sikayetvar": "elci-tur",
+   "base_url": "https://elcitur.com.tr",
+   "start_urls": [
+    "https://elcitur.com.tr/5-yildizli-umre-turlari",
+    "https://elcitur.com.tr/ekonomik-umre"
+   ],
+   "follow_details": true,
+   "max_details": 12
+  },
+  {
+   "id": "rk",
+   "name": "RK Turizm",
+   "size_rank": 7,
+   "sikayetvar": "rk-turizm",
+   "base_url": "https://rkturizm.com",
+   "start_urls": [
+    "https://rkturizm.com/umre-turlari/"
+   ],
+   "follow_details": true,
+   "max_details": 12
+  },
+  {
+   "id": "revan",
+   "name": "Revan Tur",
+   "size_rank": 8,
+   "base_url": "https://www.revantur.com",
+   "start_urls": [
+    "https://www.revantur.com/umre-turu/"
+   ],
+   "follow_details": true,
+   "max_details": 12
+  },
+  {
+   "id": "inanc",
+   "name": "İnanç Turizm",
+   "size_rank": 9,
+   "sikayetvar": "inanc-turizm",
+   "base_url": "https://inanctur.com.tr",
+   "start_urls": [
+    "https://inanctur.com.tr/tour/umre-turlari"
+   ],
+   "follow_details": true,
+   "max_details": 12
+  },
+  {
+   "id": "altinyol",
+   "name": "Altınyol Turizm",
+   "size_rank": 10,
+   "sikayetvar": "altinyol-turizm",
+   "base_url": "https://www.altinyolturizm.com.tr",
+   "start_urls": [
+    "https://www.altinyolturizm.com.tr/umre"
+   ],
+   "follow_details": true,
+   "max_details": 30
+  },
+  {
+   "id": "uzman",
+   "name": "Uzman Turizm",
+   "size_rank": 11,
+   "sikayetvar": "uzman-turizm",
+   "base_url": "https://uzmanturizm.com.tr",
+   "start_urls": [
+    "https://uzmanturizm.com.tr",
+    "https://uzmanturizm.com.tr/umre-turlari",
+    "https://uzmanturizm.com.tr/ramazan-umre-turlari",
+    "https://uzmanturizm.com.tr/5-yildizli-umre-turlari",
+    "https://uzmanturizm.com.tr/ekonomik-umre-turlari"
+   ],
+   "follow_details": false
+  },
+  {
+   "id": "nizam",
+   "name": "Nizam Turizm",
+   "size_rank": 12,
+   "sikayetvar": "nizam-turizm",
+   "base_url": "https://nizamturizm.com.tr",
+   "start_urls": [
+    "https://nizamturizm.com.tr/tr",
+    "https://nizamturizm.com.tr/tr/genel-umre-turu"
+   ],
+   "follow_details": true,
+   "max_details": 10
+  },
+  {
+   "id": "ikbal",
+   "name": "İkbal Turizm",
+   "size_rank": 13,
+   "sikayetvar": "ikbal-turizm",
+   "base_url": "https://www.ikbalturizm.com.tr",
+   "start_urls": [
+    "https://www.ikbalturizm.com.tr/umre/"
+   ],
+   "follow_details": true,
+   "max_details": 12
+  },
+  {
+   "id": "nil",
+   "name": "Nil Tur",
+   "size_rank": 14,
+   "base_url": "https://niltur.com",
+   "start_urls": [
+    "https://niltur.com/tr/umre-turlari-tc11406"
+   ],
+   "follow_links": true,
+   "link_keywords": [
+    "umre"
+   ],
+   "max_pages": 10,
+   "follow_details": false,
+   "note": "Umre listesi JavaScript ile yükleniyor ve eski program sayfaları kaldırılmış; şu an taranamıyor"
+  },
+  {
+   "id": "guvenc",
+   "name": "Güvenç Turizm",
+   "size_rank": 15,
+   "sikayetvar": "guvenc-turizm",
+   "base_url": "https://hacumre.guvencturizm.com",
+   "start_urls": [
+    "https://hacumre.guvencturizm.com/umre.php"
+   ],
+   "follow_details": false
+  },
+  {
+   "id": "aksatur",
+   "name": "Aksatur",
+   "size_rank": 16,
+   "base_url": "https://aksatur.com",
+   "start_urls": [
+    "https://aksatur.com"
+   ],
+   "follow_details": true,
+   "max_details": 12,
+   "all_umre": true
+  },
+  {
+   "id": "ammar",
+   "name": "Ammar Turizm",
+   "size_rank": 17,
+   "base_url": "https://ammarturizm.com",
+   "start_urls": [
+    "https://ammarturizm.com"
+   ],
+   "follow_details": true,
+   "max_details": 8
+  },
+  {
+   "id": "postalli",
+   "name": "Postallı Turizm",
+   "size_rank": 18,
+   "sikayetvar": "postalli-turizm",
+   "base_url": "https://postalli.com.tr",
+   "start_urls": [
+    "https://postalli.com.tr/umreler.php"
+   ],
+   "follow_details": true,
+   "max_details": 10
+  },
+  {
+   "id": "iklim",
+   "name": "İklim Tur",
+   "size_rank": 19,
+   "sikayetvar": "iklim-tur",
+   "base_url": "https://www.iklimtur.com",
+   "start_urls": [
+    "https://www.iklimtur.com/umre-turlari",
+    "https://www.iklimtur.com"
+   ],
+   "follow_details": true,
+   "max_details": 12
+  },
+  {
+   "id": "ecmain",
+   "name": "Ecmain Tur",
+   "size_rank": 20,
+   "sikayetvar": "ecmain-turizm",
+   "base_url": "https://ecmaintur.com",
+   "start_urls": [
+    "https://ecmaintur.com"
+   ],
+   "follow_details": false,
+   "note": "Site JavaScript ile çalışıyor; turlar sunucu tarafında yer almıyor"
+  },
+  {
+   "id": "vahdet",
+   "name": "Vahdet Turizm",
+   "sikayetvar": "vahdet-turizm",
+   "base_url": "https://www.vahdetturizm.com",
+   "start_urls": [
+    "https://www.vahdetturizm.com/umre-turlari"
+   ],
+   "adapter": "data-copy-text",
+   "follow_details": true,
+   "max_details": 15
+  },
+  {
+   "id": "hacilar",
+   "name": "Hacılar Turizm",
+   "base_url": "https://hacilar.com.tr",
+   "start_urls": [
+    "https://hacilar.com.tr/umre-fiyatlari/"
+   ],
+   "follow_details": false
+  },
+  {
+   "id": "hasene",
+   "name": "Hasene Tur",
+   "base_url": "https://hasenetur.com",
+   "start_urls": [
+    "https://hasenetur.com/15-gunluk-umre-fiyatlari/",
+    "https://hasenetur.com/20-gunluk-umre-fiyatlari/"
+   ],
+   "follow_details": false
+  },
+  {
+   "id": "toprak",
+   "name": "Toprak Turizm",
+   "base_url": "https://toprakturizm.com",
+   "start_urls": [
+    "https://toprakturizm.com/umre-turlari/"
+   ],
+   "follow_details": false,
+   "note": "Bot korumalı (Cloudflare); ortaklık veya veri beslemesi gerekiyor"
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "version": "1",
+ "agency": "Örnek Turizm",
+ "tours": [
+  {
+   "id": "ok-1",
+   "title": "10 Günlük Umre",
+   "url": "https://ornek.test/1",
+   "start_date": "2026-12-01",
+   "days": 10,
+   "prices": {
+    "4": 1500
+   }
+  },
+  {
+   "id": "bad-url",
+   "title": "Adres hatalı",
+   "url": "ftp://ornek.test/2",
+   "start_date": "2026-12-01",
+   "days": 10,
+   "prices": {
+    "4": 1500
+   }
+  },
+  {
+   "id": "bad-dates",
+   "title": "Tarih ters",
+   "url": "https://ornek.test/3",
+   "start_date": "2026-12-10",
+   "end_date": "2026-12-01",
+   "prices": {
+    "4": 1500
+   }
+  },
+  {
+   "id": "no-price",
+   "title": "Fiyatsız",
+   "url": "https://ornek.test/4",
+   "start_date": "2026-12-01",
+   "days": 10,
+   "prices": {}
+  },
+  {
+   "id": "no-days",
+   "title": "Süre yok",
+   "url": "https://ornek.test/5",
+   "start_date": "2026-12-01",
+   "prices": {
+    "4": 1500
+   }
+  }
+ ]
+}

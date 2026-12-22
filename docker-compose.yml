@@ -1,0 +1,35 @@
+# Docker Desktop > Containers listesinde "umrebul" olarak görünür; oradan başlatıp durdurabilirsiniz.
+#   docker compose up -d       (ya da docker-baslat.bat)   ilk seferde imajı kendisi derler
+#   docker compose stop        (ya da docker-durdur.bat)
+#   docker compose up -d --build   (ya da docker-guncelle.bat) kod değiştiyse
+name: umrebul
+
+services:
+  umrebul:
+    build: .
+    image: umrebul:1.0
+    container_name: umrebul
+    ports:
+      # Yalnızca bu bilgisayardan açılır. Telefondan/başka cihazdan erişmek için "8840:8840" yapın
+      # ve aşağıdaki UMREBUL_ADMIN_TOKEN satırını açın (yoksa yönetim paneli ağa açık kalır).
+      - "127.0.0.1:8840:8840"
+    volumes:
+      - umrebul-veri:/data          # veritabanı + sıkıştırılmış önbellek (eski sayfalar 2 günde silinir)
+    environment:
+      UMREBUL_INTERVAL: "300"        # zamanlayıcı her 5 dakikada bir bakar; her kaynak kendi sıklığında taranır
+      UMREBUL_WORKERS: "3"           # aynı anda taranan site sayısı (bellek için düşük tutuldu)
+      # Docker'da tarayıcı istekleri köprü ağından gelir; bağlantı noktası yalnızca 127.0.0.1'e açık
+      # olduğu için bu ağlar "bu bilgisayar" sayılır ve yönetim paneli belirteçsiz açılır.
+      UMREBUL_LOCAL_NETS: "172.16.0.0/12,192.168.65.0/24"
+      # UMREBUL_ADMIN_TOKEN: "uzun-gizli-bir-deger"
+    mem_limit: 384m
+    cpus: 0.75
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "2m"                # günlük dosyaları büyümesin
+        max-file: "2"
+
+volumes:
+  umrebul-veri:

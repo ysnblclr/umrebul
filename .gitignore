@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Çalışma verisi (yerel veritabanı, sayfa önbelleği)
+/data/
+
+# Yayın çıktısı ve araçların yerel durumu
+/dist/
+/node_modules/
+.spacefast/state.json
+.ironbee/
+receipt.json
+
+# Sırlar depoya girmez
+.env
+.env.*
+.claude/settings.local.json

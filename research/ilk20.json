@@ -1,0 +1,214 @@
+{
+  "_yontem": [
+    "Türkiye'de firma başına umreci sayısı yayımlanmadığı için büyüklük şu kamuya açık göstergelerle tahmin edilir:",
+    "  * aktif tur sayısı (firmanın aynı anda sattığı program ve tarih sayısı)  -> ağırlık 0.45",
+    "  * Google yorum sayısı (hizmet verilen müşteri hacmiyle orantılı)          -> ağırlık 0.45",
+    "  * THY \"en fazla hac-umre yolcusu taşıyan özel acente\" ödülü               -> +0.10",
+    "Her gösterge logaritmik ölçeklenir (çok büyük bir değer sıralamayı tek başına belirlemesin).",
+    ""
+  ],
+  "_kaynak": "umredunyasi.com/umre-firmalari (12 Ekim 2026 itibarıyla firma kartları: aktif tur sayısı, Google puanı, Google yorum sayısı, web sitesi). THY ödülü: mynet.com haberi, Hisar Turizm 'hac ve umrede en fazla yolcu taşıyan özel acente'.",
+  "firms": [
+    {
+      "name": "Hisar Turizm",
+      "city": "İstanbul",
+      "tours": 511,
+      "rating": 4.6,
+      "reviews": 524,
+      "web": "hisarturizm.com.tr",
+      "award": "THY: en fazla hac-umre yolcusu taşıyan özel acente",
+      "size_score": 95.3,
+      "size_rank": 1
+    },
+    {
+      "name": "İsra Turizm",
+      "city": "İstanbul",
+      "tours": 62,
+      "rating": 4.7,
+      "reviews": 742,
+      "web": "isratur.com.tr",
+      "size_score": 72.4,
+      "size_rank": 2
+    },
+    {
+      "name": "Amade Turizm",
+      "city": "İstanbul",
+      "tours": 195,
+      "rating": 4.8,
+      "reviews": 195,
+      "web": "amadeturizm.com.tr",
+      "size_score": 72.0,
+      "size_rank": 3
+    },
+    {
+      "name": "İkram Turizm",
+      "city": "İstanbul",
+      "tours": 143,
+      "rating": 3.9,
+      "reviews": 239,
+      "web": "www.ikramturizm.com.tr",
+      "size_score": 71.1,
+      "size_rank": 4
+    },
+    {
+      "name": "Alkış Turizm",
+      "city": "İstanbul",
+      "tours": 80,
+      "rating": 4.7,
+      "reviews": 453,
+      "web": "www.alkistur.com",
+      "size_score": 71.1,
+      "size_rank": 5
+    },
+    {
+      "name": "Elçi Tur",
+      "city": "İstanbul",
+      "tours": 115,
+      "rating": 4.6,
+      "reviews": 191,
+      "web": "elcitur.com.tr",
+      "size_score": 68.1,
+      "size_rank": 6
+    },
+    {
+      "name": "RK Turizm",
+      "city": "İstanbul",
+      "tours": 36,
+      "rating": 4.8,
+      "reviews": 684,
+      "web": "rkturizm.com",
+      "size_score": 68.1,
+      "size_rank": 7
+    },
+    {
+      "name": "Revan Tur",
+      "city": "Bursa",
+      "tours": 34,
+      "rating": 5.0,
+      "reviews": 713,
+      "web": "www.revantur.com",
+      "size_score": 67.9,
+      "size_rank": 8
+    },
+    {
+      "name": "İnanç Turizm",
+      "city": "İstanbul",
+      "tours": 42,
+      "rating": 4.9,
+      "reviews": 460,
+      "web": "inanctur.com.tr",
+      "size_score": 66.6,
+      "size_rank": 9
+    },
+    {
+      "name": "Altınyol Turizm",
+      "city": "İstanbul",
+      "tours": 37,
+      "rating": 4.7,
+      "reviews": 427,
+      "web": "www.altinyolturizm.com.tr",
+      "size_score": 65.2,
+      "size_rank": 10
+    },
+    {
+      "name": "Uzman Turizm",
+      "city": "Ankara",
+      "tours": 97,
+      "rating": 4.3,
+      "reviews": 143,
+      "web": "uzmanturizm.com.tr",
+      "size_score": 65.1,
+      "size_rank": 11
+    },
+    {
+      "name": "Nizam Turizm",
+      "city": "İstanbul",
+      "tours": 33,
+      "rating": 4.6,
+      "reviews": 460,
+      "web": "nizamturizm.com.tr",
+      "size_score": 64.9,
+      "size_rank": 12
+    },
+    {
+      "name": "İkbal Turizm",
+      "city": "İstanbul",
+      "tours": 37,
+      "rating": 4.0,
+      "reviews": 388,
+      "web": "www.ikbalturizm.com.tr",
+      "size_score": 64.6,
+      "size_rank": 13
+    },
+    {
+      "name": "Nil Tur",
+      "city": "Bursa",
+      "tours": 47,
+      "rating": 4.8,
+      "reviews": 247,
+      "web": "www.niltur.com",
+      "size_score": 63.4,
+      "size_rank": 14
+    },
+    {
+      "name": "Güvenç Turizm",
+      "city": "Konya",
+      "tours": 15,
+      "rating": 4.8,
+      "reviews": 830,
+      "web": "hacumre.guvencturizm.com",
+      "size_score": 63.3,
+      "size_rank": 15
+    },
+    {
+      "name": "Aksatur",
+      "city": "İstanbul",
+      "tours": 79,
+      "rating": 4.7,
+      "reviews": 135,
+      "web": "aksatur.com",
+      "size_score": 63.2,
+      "size_rank": 16
+    },
+    {
+      "name": "Ammar Turizm",
+      "city": "İstanbul",
+      "tours": 32,
+      "rating": 4.7,
+      "reviews": 361,
+      "web": "ammarturizm.com",
+      "size_score": 63.1,
+      "size_rank": 17
+    },
+    {
+      "name": "Postallı Turizm",
+      "city": "Kayseri",
+      "tours": 11,
+      "rating": 4.7,
+      "reviews": 1085,
+      "web": "postalli.com.tr",
+      "size_score": 62.9,
+      "size_rank": 18
+    },
+    {
+      "name": "İklim Tur",
+      "city": "İstanbul",
+      "tours": 58,
+      "rating": 4.6,
+      "reviews": 177,
+      "web": "www.iklimtur.com",
+      "size_score": 62.8,
+      "size_rank": 19
+    },
+    {
+      "name": "Ecmain Tur",
+      "city": "Ankara",
+      "tours": 11,
+      "rating": 4.9,
+      "reviews": 940,
+      "web": "ecmaintur.com",
+      "size_score": 62.0,
+      "size_rank": 20
+    }
+  ]
+}

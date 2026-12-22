@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest==9.1.1
+pytest-cov==7.1.0
+# İsteğe bağlı:
+# anthropic            yapay zeka çıkarıcısı (ANTHROPIC_API_KEY gerekir)
+# playwright           JavaScript'li siteler için tarayıcı görüntüleyici (+ python -m playwright install chromium)

@@ -1,0 +1,7 @@
+* text=auto
+# cmd.exe LF satır sonunu, Alpine sh ise CRLF'yi bozar: ikisi de sabit
+*.bat text eol=crlf
+*.sh  text eol=lf
+*.sqlite3 binary
+# Test sayfaları sitelerden geldiği gibi, bayt bayt saklanır
+tests/fixtures/** -text

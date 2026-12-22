@@ -1,0 +1,9 @@
+# Çalışma zamanı bağımlılıkları (test edilmiş sürümler). Geliştirme: requirements-dev.txt
+fastapi==0.143.0
+uvicorn==0.54.0
+httpx==0.28.1
+beautifulsoup4==4.15.0
+soupsieve==2.10
+lxml==6.1.3
+pypdf==6.20.0
+pydantic==2.14.1

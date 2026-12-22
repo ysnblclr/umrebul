@@ -1,0 +1,1483 @@
+[
+  {
+    "name": "Hisar Turizm",
+    "web": "hisarturizm.com.tr",
+    "size_rank": 1,
+    "pages": [
+      {
+        "url": "https://hisarturizm.com.tr",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://hisarturizm.com.tr/umre-turlari/",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://hisarturizm.com.tr/umre-fiyatlari/",
+        "tours": 39,
+        "upcoming": 39,
+        "dated": 0,
+        "method": "tablo+kart",
+        "sample": [
+          "Umre Fiyatları, 6 Gece 7 Gün",
+          "Umre Fiyatları, 9 Gece 10 Gün"
+        ]
+      },
+      {
+        "url": "https://hisarturizm.com.tr/umre-fiyatlari",
+        "tours": 39,
+        "upcoming": 39,
+        "dated": 0,
+        "method": "tablo+kart",
+        "sample": [
+          "Umre Fiyatları, 6 Gece 7 Gün",
+          "Umre Fiyatları, 9 Gece 10 Gün"
+        ]
+      },
+      {
+        "url": "https://hisarturizm.com.tr/umre-plus-turlari/",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://hisarturizm.com.tr/umre/",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      }
+    ],
+    "sikayetvar": {
+      "slug": "hisar-turizm",
+      "url": "https://www.sikayetvar.com/hisar-turizm",
+      "brand_name": "Hisar Turizm",
+      "rating": 3.6,
+      "complaints": 137,
+      "resolved": 68,
+      "resolve_ratio": 70,
+      "surveys": 97,
+      "complaints_1y": 51,
+      "resolve_ratio_1y": 69,
+      "stars": {
+        "1": 27,
+        "2": 2,
+        "4": 13,
+        "5": 55
+      },
+      "fetched_at": "2026-10-12T22:15:52",
+      "satisfaction": 70
+    },
+    "home_final": "https://hisarturizm.com.tr"
+  },
+  {
+    "name": "İsra Turizm",
+    "web": "isratur.com.tr",
+    "size_rank": 2,
+    "pages": [
+      {
+        "url": "https://isratur.com.tr/tr",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://isratur.com.tr/tr/plus-oteller-umre-turu-u271202isr7mjpopc1",
+        "tours": 3,
+        "upcoming": 3,
+        "dated": 3,
+        "method": "kart",
+        "sample": [
+          "Ekonomik Şişe Bölgesi Servisli Oteller",
+          "Ara Tatil Ekonomik Mahbes Bölgesi Servisli Oteller"
+        ]
+      },
+      {
+        "url": "https://isratur.com.tr/tr/plus-oteller-umre-turu-u271216isr7mjpopc1",
+        "tours": 3,
+        "upcoming": 3,
+        "dated": 3,
+        "method": "kart",
+        "sample": [
+          "Ekonomik Şişe Bölgesi Servisli Oteller",
+          "Ara Tatil Ekonomik Mahbes Bölgesi Servisli Oteller"
+        ]
+      },
+      {
+        "url": "https://isratur.com.tr/tr/plus-oteller-umre-turu-u271014isr10mjpopc1",
+        "tours": 3,
+        "upcoming": 3,
+        "dated": 3,
+        "method": "kart",
+        "sample": [
+          "Ekonomik Şişe Bölgesi Servisli Oteller",
+          "Ara Tatil Ekonomik Mahbes Bölgesi Servisli Oteller"
+        ]
+      },
+      {
+        "url": "https://isratur.com.tr/tr/plus-oteller-umre-turu-u271014isr14mjpopc1",
+        "tours": 3,
+        "upcoming": 3,
+        "dated": 3,
+        "method": "kart",
+        "sample": [
+          "Ekonomik Şişe Bölgesi Servisli Oteller",
+          "Ara Tatil Ekonomik Mahbes Bölgesi Servisli Oteller"
+        ]
+      },
+      {
+        "url": "https://isratur.com.tr/tr/plus-oteller-umre-turu-u271014isr20mjpopc1",
+        "tours": 3,
+        "upcoming": 3,
+        "dated": 3,
+        "method": "kart",
+        "sample": [
+          "Ekonomik Şişe Bölgesi Servisli Oteller",
+          "Ara Tatil Ekonomik Mahbes Bölgesi Servisli Oteller"
+        ]
+      }
+    ],
+    "sikayetvar": {
+      "slug": "isra-turizm",
+      "url": "https://www.sikayetvar.com/isra-tur",
+      "brand_name": "İsra Tur",
+      "rating": 2.3,
+      "complaints": 34,
+      "resolved": 4,
+      "resolve_ratio": 22,
+      "surveys": 18,
+      "complaints_1y": 15,
+      "resolve_ratio_1y": 29,
+      "stars": {
+        "1": 13,
+        "2": 1,
+        "4": 1,
+        "5": 3
+      },
+      "fetched_at": "2026-10-12T22:15:52",
+      "satisfaction": 22
+    },
+    "home_final": "https://isratur.com.tr/tr"
+  },
+  {
+    "name": "Amade Turizm",
+    "web": "amadeturizm.com.tr",
+    "size_rank": 3,
+    "pages": [
+      {
+        "url": "https://amadeturizm.com.tr",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://amadeturizm.com.tr/hizmetler-detay/umre-turlari/",
+        "tours": 195,
+        "upcoming": 195,
+        "dated": 195,
+        "method": "kart",
+        "sample": [
+          "106. Grup > 7 Gece – 8 Gün",
+          "107. Grup > 7 Gece – 8 Gün"
+        ]
+      },
+      {
+        "url": "https://amadeturizm.com.tr/umrede-kaybolan-esya-ve-belgeler-icin-ne-yapilmali/",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://amadeturizm.com.tr/hizmetler-detay/butik-umre/",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://amadeturizm.com.tr/hizmetler-detay/siyer-umresi/",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      }
+    ],
+    "sikayetvar": {
+      "slug": "amade-turizm",
+      "url": "https://www.sikayetvar.com/amade-turizm",
+      "brand_name": "Amade Turizm",
+      "rating": 0.0,
+      "complaints": 0,
+      "resolved": null,
+      "resolve_ratio": null,
+      "surveys": null,
+      "complaints_1y": null,
+      "resolve_ratio_1y": null,
+      "stars": {},
+      "fetched_at": "2026-10-12T22:15:52",
+      "satisfaction": null
+    },
+    "home_final": "https://amadeturizm.com.tr"
+  },
+  {
+    "name": "İkram Turizm",
+    "web": "www.ikramturizm.com.tr",
+    "size_rank": 4,
+    "pages": [
+      {
+        "url": "https://www.ikramturizm.com.tr",
+        "tours": 20,
+        "upcoming": 18,
+        "dated": 18,
+        "method": "kart",
+        "sample": [
+          "14 Kasım - 21 Kasım 2026 7 Gece-Gün",
+          "21 Kasım - 28 Kasım 2026 7 Gece-Gün"
+        ]
+      },
+      {
+        "url": "https://www.ikramturizm.com.tr/umre-turlari",
+        "tours": 1,
+        "upcoming": 1,
+        "dated": 0,
+        "method": "kart",
+        "sample": [
+          "Tur Başlangıç Tarihinden 30 Gün Öncesine Kadar:"
+        ]
+      },
+      {
+        "url": "https://www.ikramturizm.com.tr/hacveumre",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://www.ikramturizm.com.tr/okul-tatili-umre",
+        "error": "RemoteProtocolError: Server disconnected without sending a response."
+      },
+      {
+        "url": "https://www.ikramturizm.com.tr/tam-ramazan-umresi",
+        "error": "RemoteProtocolError: Server disconnected without sending a response."
+      },
+      {
+        "url": "https://www.ikramturizm.com.tr/sevval-umre-programlari",
+        "error": "RemoteProtocolError: Server disconnected without sending a response."
+      }
+    ],
+    "sikayetvar": {
+      "slug": "ikram-turizm",
+      "url": "https://www.sikayetvar.com/ikram-turizm",
+      "brand_name": "İkram Turizm",
+      "rating": 5.0,
+      "complaints": 27,
+      "resolved": 1,
+      "resolve_ratio": 17,
+      "surveys": 6,
+      "complaints_1y": 9,
+      "resolve_ratio_1y": 100,
+      "stars": {
+        "1": 5,
+        "5": 1
+      },
+      "fetched_at": "2026-10-12T22:15:52",
+      "satisfaction": 17
+    },
+    "home_final": "https://www.ikramturizm.com.tr"
+  },
+  {
+    "name": "Alkış Turizm",
+    "web": "www.alkistur.com",
+    "size_rank": 5,
+    "pages": [
+      {
+        "url": "https://www.alkistur.com",
+        "tours": 4,
+        "upcoming": 4,
+        "dated": 0,
+        "method": "kart",
+        "sample": [
+          "Z171020 - 17 Ekim 20 Gün / Diyarbakır - Medine",
+          "A201010 - 20 Ekim 10 Gün Medine"
+        ]
+      },
+      {
+        "url": "https://www.alkistur.com/umre/vip-umre-turlari",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://www.alkistur.com/umre/luks-umre-turlari",
+        "tours": 21,
+        "upcoming": 21,
+        "dated": 21,
+        "method": "kart",
+        "sample": [
+          "Günlük Umre Turu",
+          "7 Günlük Umre Turu"
+        ]
+      },
+      {
+        "url": "https://www.alkistur.com/luks-umre-turlari/l-261026-2m4k-1",
+        "tours": 1,
+        "upcoming": 1,
+        "dated": 1,
+        "method": "kart",
+        "sample": [
+          "L-261026 - 2m4k"
+        ]
+      },
+      {
+        "url": "https://www.alkistur.com/luks-umre-turlari/l-261026-2m7k-1",
+        "tours": 2,
+        "upcoming": 2,
+        "dated": 2,
+        "method": "kart",
+        "sample": [
+          "L-261026 - 2m7k",
+          "L-261026 - 2M7K Umre Turları"
+        ]
+      },
+      {
+        "url": "https://www.alkistur.com/umre",
+        "tours": 22,
+        "upcoming": 22,
+        "dated": 22,
+        "method": "kart",
+        "sample": [
+          "Z171020 - 17 Ekim 20 Gün / Diyarbakır - Medine",
+          "20 Günlük Umre Turu"
+        ]
+      }
+    ],
+    "sikayetvar": {
+      "slug": "alkis-turizm",
+      "url": "https://www.sikayetvar.com/alkis-turizm",
+      "brand_name": "Alkış Turizm",
+      "rating": 1.0,
+      "complaints": 9,
+      "resolved": 0,
+      "resolve_ratio": 0,
+      "surveys": 3,
+      "complaints_1y": 7,
+      "resolve_ratio_1y": 0,
+      "stars": {
+        "1": 3
+      },
+      "fetched_at": "2026-10-12T22:15:52",
+      "satisfaction": 0
+    },
+    "home_final": "https://www.alkistur.com"
+  },
+  {
+    "name": "Elçi Tur",
+    "web": "elcitur.com.tr",
+    "size_rank": 6,
+    "pages": [
+      {
+        "url": "https://elcitur.com.tr",
+        "tours": 33,
+        "upcoming": 33,
+        "dated": 0,
+        "method": "kart",
+        "sample": [
+          "040.Grup | Umre Paketi | 20 Günlük | Servisli",
+          "179.GRUP > 7 Gece 8 Gün Yakın Mesafe Otellerde Umre"
+        ]
+      },
+      {
+        "url": "https://elcitur.com.tr/5-yildizli-umre-turlari",
+        "tours": 10,
+        "upcoming": 10,
+        "dated": 10,
+        "method": "kart",
+        "sample": [
+          "145.GRUP > 9 Gece 10 Gün Yakın Mesafe Otellerde Umre",
+          "148.GRUP > 9 Gece 10 Gün 5 Yıldızlı Otellerde Umre"
+        ]
+      },
+      {
+        "url": "https://elcitur.com.tr/umre",
+        "tours": 110,
+        "upcoming": 110,
+        "dated": 0,
+        "method": "kart",
+        "sample": [
+          "145.GRUP > 9 Gece 10 Gün Yakın Mesafe Otellerde Umre",
+          "146.GRUP > 9 Gece 10 Gün Yakın Mesafe Otellerde Umre"
+        ]
+      },
+      {
+        "url": "https://elcitur.com.tr/ekonomik-umre",
+        "tours": 10,
+        "upcoming": 10,
+        "dated": 10,
+        "method": "kart",
+        "sample": [
+          "036.Grup | Umre Paketi | 15 Günlük | Servisli",
+          "037.Grup | Umre Paketi | 20 Günlük | Servisli"
+        ]
+      },
+      {
+        "url": "https://elcitur.com.tr/040-grup-umre-paketi-20-gunluk-servisli",
+        "tours": 1,
+        "upcoming": 1,
+        "dated": 1,
+        "method": "kart",
+        "sample": [
+          "040.Grup | Umre Paketi | 20 Günlük | Servisli"
+        ]
+      },
+      {
+        "url": "https://elcitur.com.tr/039-grup-umre-paketi-15-gunluk-servisli",
+        "tours": 1,
+        "upcoming": 1,
+        "dated": 1,
+        "method": "kart",
+        "sample": [
+          "039.Grup | Umre Paketi | 15 Günlük | Servisli"
+        ]
+      }
+    ],
+    "sikayetvar": {
+      "slug": "elci-tur",
+      "url": "https://www.sikayetvar.com/elci-tur",
+      "brand_name": "Elçi Tur",
+      "rating": 5.0,
+      "complaints": 11,
+      "resolved": 3,
+      "resolve_ratio": 75,
+      "surveys": 4,
+      "complaints_1y": 4,
+      "resolve_ratio_1y": 100,
+      "stars": {
+        "1": 1,
+        "5": 3
+      },
+      "fetched_at": "2026-10-12T22:15:52",
+      "satisfaction": 75
+    },
+    "home_final": "https://elcitur.com.tr"
+  },
+  {
+    "name": "RK Turizm",
+    "web": "rkturizm.com",
+    "size_rank": 7,
+    "pages": [
+      {
+        "url": "https://rkturizm.com",
+        "tours": 16,
+        "upcoming": 16,
+        "dated": 16,
+        "method": "kart",
+        "sample": [
+          "16 GÃ¼nlÃ¼k 20 Ekim Ekonomik Umre",
+          "10 GÃ¼nlÃ¼k 24 Ekim GÃ¼mÃ¼Å Umre"
+        ]
+      },
+      {
+        "url": "https://rkturizm.com/umre-turlari/",
+        "tours": 36,
+        "upcoming": 36,
+        "dated": 36,
+        "method": "kart",
+        "sample": [
+          "16 Günlük 20 Ekim Ekonomik Umre",
+          "10 Günlük 24 Ekim Gümüş Umre"
+        ]
+      },
+      {
+        "url": "https://rkturizm.com/bursa-umre-turlari/",
+        "tours": 9,
+        "upcoming": 9,
+        "dated": 9,
+        "method": "kart",
+        "sample": [
+          "16 Günlük 20 Ekim Ekonomik Umre",
+          "9 Günlük 5 Kasım Ekonomik Umre"
+        ]
+      },
+      {
+        "url": "https://rkturizm.com/7-gunluk-umre-turlari/",
+        "tours": 3,
+        "upcoming": 3,
+        "dated": 3,
+        "method": "kart",
+        "sample": [
+          "16 Günlük 20 Ekim Ekonomik Umre",
+          "10 Günlük 24 Ekim Gümüş Umre"
+        ]
+      },
+      {
+        "url": "https://rkturizm.com/ekonomik-umre-turlari/",
+        "tours": 15,
+        "upcoming": 15,
+        "dated": 15,
+        "method": "kart",
+        "sample": [
+          "16 Günlük 20 Ekim Ekonomik Umre",
+          "9 Günlük 5 Kasım Ekonomik Umre"
+        ]
+      },
+      {
+        "url": "https://rkturizm.com/10-gunluk-umre-turlari/",
+        "tours": 20,
+        "upcoming": 20,
+        "dated": 20,
+        "method": "kart",
+        "sample": [
+          "10 Günlük 24 Ekim Gümüş Umre",
+          "10 Günlük 24 Ekim Altın Umre"
+        ]
+      }
+    ],
+    "sikayetvar": {
+      "slug": "rk-turizm",
+      "url": "https://www.sikayetvar.com/rk-turizm",
+      "brand_name": "RK Turizm",
+      "rating": 1.0,
+      "complaints": 3,
+      "resolved": 0,
+      "resolve_ratio": 0,
+      "surveys": 1,
+      "complaints_1y": 3,
+      "resolve_ratio_1y": 0,
+      "stars": {
+        "1": 1
+      },
+      "fetched_at": "2026-10-12T22:16:09",
+      "satisfaction": 0
+    },
+    "home_final": "https://rkturizm.com"
+  },
+  {
+    "name": "Revan Tur",
+    "web": "www.revantur.com",
+    "size_rank": 8,
+    "pages": [
+      {
+        "url": "https://www.revantur.com",
+        "tours": 12,
+        "upcoming": 6,
+        "dated": 6,
+        "method": "kart",
+        "sample": [
+          "25 Ekim 2026 14 Günlük Umre",
+          "25 Ekim 2026 14 Günlük Yürüme Mesafeli Umre"
+        ]
+      },
+      {
+        "url": "https://www.revantur.com/umre-turu/",
+        "tours": 25,
+        "upcoming": 19,
+        "dated": 19,
+        "method": "kart",
+        "sample": [
+          "25 Ekim 2026 14 Günlük Umre",
+          "25 Ekim 2026 14 Günlük Yürüme Mesafeli Umre"
+        ]
+      },
+      {
+        "url": "https://www.revantur.com/umre-turu/?yith_wcan=1&product_cat=agustos",
+        "tours": 25,
+        "upcoming": 19,
+        "dated": 19,
+        "method": "kart",
+        "sample": [
+          "25 Ekim 2026 14 Günlük Umre",
+          "25 Ekim 2026 14 Günlük Yürüme Mesafeli Umre"
+        ]
+      },
+      {
+        "url": "https://www.revantur.com/umre-turu/11-ekim-2026-14-gunluk-umre/",
+        "tours": 3,
+        "upcoming": 2,
+        "dated": 0,
+        "method": "kart",
+        "sample": [
+          "15 Günlük Umre Turu",
+          "14 Günlük Umre Turu"
+        ]
+      },
+      {
+        "url": "https://www.revantur.com/umre-turu/11-ekim-2026-20-gunluk-umre/",
+        "tours": 3,
+        "upcoming": 2,
+        "dated": 0,
+        "method": "kart",
+        "sample": [
+          "15 Günlük Umre Turu",
+          "14 Günlük Umre Turu"
+        ]
+      },
+      {
+        "url": "https://www.revantur.com/umre-turu/25-ekim-2026-14-gunluk-umre/",
+        "tours": 3,
+        "upcoming": 3,
+        "dated": 1,
+        "method": "kart",
+        "sample": [
+          "25 Ekim 2026 14 Günlük Umre",
+          "15 Günlük Umre Turu"
+        ]
+      }
+    ],
+    "sikayetvar": null,
+    "home_final": "https://www.revantur.com"
+  },
+  {
+    "name": "İnanç Turizm",
+    "web": "inanctur.com.tr",
+    "size_rank": 9,
+    "pages": [
+      {
+        "url": "https://inanctur.com.tr",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://inanctur.com.tr/tour/umre-turlari",
+        "tours": 25,
+        "upcoming": 25,
+        "dated": 25,
+        "method": "kart",
+        "sample": [
+          "EKİM UMRETürkiyenin her şehrinden ücretsiz aktarma uçuş.",
+          "7 Günlük Umre Turu"
+        ]
+      },
+      {
+        "url": "https://inanctur.com.tr/tour/ekim-umre-turlari",
+        "tours": 3,
+        "upcoming": 3,
+        "dated": 3,
+        "method": "kart",
+        "sample": [
+          "EKİM UMRETürkiyenin her şehrinden ücretsiz aktarma uçuş.",
+          "7 Günlük Umre Turu"
+        ]
+      },
+      {
+        "url": "https://inanctur.com.tr/tour/ocak-umre-turlari",
+        "tours": 16,
+        "upcoming": 16,
+        "dated": 16,
+        "method": "kart",
+        "sample": [
+          "Miladi Yeni Yıl UmreTürkiyenin her şehrinden ücretsiz aktarma uçuş.",
+          "13 Günlük Umre Turu"
+        ]
+      },
+      {
+        "url": "https://inanctur.com.tr/tour/mart-umre-turlari",
+        "tours": 8,
+        "upcoming": 8,
+        "dated": 8,
+        "method": "kart",
+        "sample": [
+          "RAMAZAN UMRETürkiyenin her şehrinden ücretsiz aktarma uçuş.",
+          "RAMAZAN UMRETürkiyenin her şehrinden ücretsiz aktarma uçuş."
+        ]
+      },
+      {
+        "url": "https://inanctur.com.tr/tour/kasim-umre-turlari",
+        "tours": 7,
+        "upcoming": 7,
+        "dated": 7,
+        "method": "kart",
+        "sample": [
+          "Kasım UmresiTürkiyenin her şehrinden ücretsiz aktarma uçuş.",
+          "Kasım UmresiTürkiyenin her şehrinden ücretsiz aktarma uçuş."
+        ]
+      }
+    ],
+    "sikayetvar": {
+      "slug": "inanc-turizm",
+      "url": "https://www.sikayetvar.com/inanc-turizm",
+      "brand_name": "İnanç Turizm",
+      "rating": 1.5,
+      "complaints": 5,
+      "resolved": 1,
+      "resolve_ratio": 33,
+      "surveys": 3,
+      "complaints_1y": 2,
+      "resolve_ratio_1y": 0,
+      "stars": {
+        "1": 1,
+        "2": 1,
+        "4": 1
+      },
+      "fetched_at": "2026-10-12T22:16:12",
+      "satisfaction": 33
+    },
+    "home_final": "https://inanctur.com.tr"
+  },
+  {
+    "name": "Altınyol Turizm",
+    "web": "www.altinyolturizm.com.tr",
+    "size_rank": 10,
+    "pages": [
+      {
+        "url": "https://www.altinyolturizm.com.tr",
+        "tours": 10,
+        "upcoming": 10,
+        "dated": 10,
+        "method": "kart",
+        "sample": [
+          "5 Gün Lux Umre Turu",
+          "10 Gün Delux Umre Turu"
+        ]
+      },
+      {
+        "url": "https://www.altinyolturizm.com.tr/5-yildiz-umre-turlari",
+        "tours": 34,
+        "upcoming": 34,
+        "dated": 34,
+        "method": "kart",
+        "sample": [
+          "5 Gün Lux Umre Turu",
+          "10 Gün Delux Umre Turu"
+        ]
+      },
+      {
+        "url": "https://www.altinyolturizm.com.tr/umre-fiyatlari",
+        "tours": 34,
+        "upcoming": 34,
+        "dated": 34,
+        "method": "kart",
+        "sample": [
+          "5 Gün Lux Umre Turu",
+          "10 Gün Delux Umre Turu"
+        ]
+      },
+      {
+        "url": "https://www.altinyolturizm.com.tr/umre/5-gun-lux-umre-turu?dateId=1790952930084",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://www.altinyolturizm.com.tr/umre/8-gun-delux-umre-turu?dateId=1787656548678",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://www.altinyolturizm.com.tr/umre/10-gun-delux-umre-turu?dateId=1787657090732",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      }
+    ],
+    "sikayetvar": {
+      "slug": "altinyol-turizm",
+      "url": "https://www.sikayetvar.com/altinyol-turizm",
+      "brand_name": "Altınyol Turizm",
+      "rating": 3.0,
+      "complaints": 4,
+      "resolved": 1,
+      "resolve_ratio": 50,
+      "surveys": 2,
+      "complaints_1y": 4,
+      "resolve_ratio_1y": 50,
+      "stars": {
+        "1": 1,
+        "5": 1
+      },
+      "fetched_at": "2026-10-12T22:16:12",
+      "satisfaction": 50
+    },
+    "home_final": "https://www.altinyolturizm.com.tr"
+  },
+  {
+    "name": "Uzman Turizm",
+    "web": "uzmanturizm.com.tr",
+    "size_rank": 11,
+    "pages": [
+      {
+        "url": "https://uzmanturizm.com.tr",
+        "tours": 52,
+        "upcoming": 52,
+        "dated": 6,
+        "method": "kart",
+        "sample": [
+          "8 Günlük 5 Yildizli Umre Programi",
+          "10 Günlük 5 Yildizli Umre Programi"
+        ]
+      },
+      {
+        "url": "https://uzmanturizm.com.tr/umre-turlari",
+        "tours": 12,
+        "upcoming": 12,
+        "dated": 0,
+        "method": "kart",
+        "sample": [
+          "Misir Gezili Yaz Tatili Umresi",
+          "Misir Gezili Yaz Tatili Umresi"
+        ]
+      },
+      {
+        "url": "https://uzmanturizm.com.tr/ramazan-umre-turlari",
+        "tours": 11,
+        "upcoming": 11,
+        "dated": 0,
+        "method": "kart",
+        "sample": [
+          "25 Günlük Ekonomik Servisli Ramazan Umresi Programi",
+          "38 Günlük Ekonomik Servisli Ramazan Umresi Programi"
+        ]
+      },
+      {
+        "url": "https://uzmanturizm.com.tr/ekonomik-umre-turlari",
+        "tours": 5,
+        "upcoming": 5,
+        "dated": 0,
+        "method": "kart",
+        "sample": [
+          "Misir Gezili Yaz Tatili Umresi",
+          "10 Günlük Ekonomik Yürüme Mesafeli Umre Programi"
+        ]
+      },
+      {
+        "url": "https://uzmanturizm.com.tr/kampanyali-umre-turlari",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://uzmanturizm.com.tr/5-yildizli-umre-turlari",
+        "tours": 12,
+        "upcoming": 12,
+        "dated": 0,
+        "method": "kart",
+        "sample": [
+          "8 Günlük 5 Yildizli Umre Programi",
+          "10 Günlük 5 Yildizli Umre Programi"
+        ]
+      }
+    ],
+    "sikayetvar": {
+      "slug": "uzman-turizm",
+      "url": "https://www.sikayetvar.com/uzman-turizm",
+      "brand_name": "Uzman Turizm",
+      "rating": 2.0,
+      "complaints": 20,
+      "resolved": 4,
+      "resolve_ratio": 67,
+      "surveys": 6,
+      "complaints_1y": 5,
+      "resolve_ratio_1y": 0,
+      "stars": {
+        "1": 1,
+        "2": 1,
+        "4": 2,
+        "5": 2
+      },
+      "fetched_at": "2026-10-12T22:16:13",
+      "satisfaction": 67
+    },
+    "home_final": "https://uzmanturizm.com.tr"
+  },
+  {
+    "name": "Nizam Turizm",
+    "web": "nizamturizm.com.tr",
+    "size_rank": 12,
+    "pages": [
+      {
+        "url": "https://nizamturizm.com.tr/tr",
+        "tours": 23,
+        "upcoming": 17,
+        "dated": 17,
+        "method": "kart",
+        "sample": [
+          "Mısır Üzeri Umre Turu 14 Günlük",
+          "Yürüme mesafeli 06 Kasım Umre Programı"
+        ]
+      },
+      {
+        "url": "https://nizamturizm.com.tr/genel-umre-turu",
+        "tours": 9,
+        "upcoming": 6,
+        "dated": 6,
+        "method": "kart",
+        "sample": [
+          "13 Ekim 10 Günlük Medine Başlangıçlı Umre",
+          "13 Ekim 20 Günlük Medine Başlangıçlı Umre"
+        ]
+      },
+      {
+        "url": "https://nizamturizm.com.tr/sevval-umre-turu",
+        "error": "HTTPStatusError: HTTP 404: https://nizamturizm.com.tr/sevval-umre-turu"
+      },
+      {
+        "url": "https://nizamturizm.com.tr/tr/umre-fiyatlari",
+        "tours": 12,
+        "upcoming": 12,
+        "dated": 0,
+        "method": "kart",
+        "sample": [
+          "10 Günlük Umre Fiyatı",
+          "14 Günlük Umre Fiyatı"
+        ]
+      },
+      {
+        "url": "https://nizamturizm.com.tr/tr/genel-umre-turu",
+        "tours": 9,
+        "upcoming": 6,
+        "dated": 6,
+        "method": "kart",
+        "sample": [
+          "13 Ekim 10 Günlük Medine Başlangıçlı Umre",
+          "13 Ekim 20 Günlük Medine Başlangıçlı Umre"
+        ]
+      },
+      {
+        "url": "https://nizamturizm.com.tr/tr/ekim-ayi-umre",
+        "tours": 9,
+        "upcoming": 6,
+        "dated": 6,
+        "method": "kart",
+        "sample": [
+          "13 Ekim 10 Günlük Medine Başlangıçlı Umre",
+          "13 Ekim 20 Günlük Medine Başlangıçlı Umre"
+        ]
+      }
+    ],
+    "sikayetvar": {
+      "slug": "nizam-turizm",
+      "url": "https://www.sikayetvar.com/nizam-turizm",
+      "brand_name": "Nizam Turizm",
+      "rating": 0.0,
+      "complaints": 14,
+      "resolved": 0,
+      "resolve_ratio": 0,
+      "surveys": 4,
+      "complaints_1y": 5,
+      "resolve_ratio_1y": 0,
+      "stars": {
+        "1": 3,
+        "3": 1
+      },
+      "fetched_at": "2026-10-12T22:16:19",
+      "satisfaction": 0
+    },
+    "home_final": "https://nizamturizm.com.tr/tr"
+  },
+  {
+    "name": "İkbal Turizm",
+    "web": "www.ikbalturizm.com.tr",
+    "size_rank": 13,
+    "pages": [
+      {
+        "url": "https://www.ikbalturizm.com.tr",
+        "tours": 40,
+        "upcoming": 40,
+        "dated": 0,
+        "method": "kart",
+        "sample": [
+          "Tur 1810 - 18 Ekim 14 Günlük Servisli Program ( Medine )",
+          "20 Ekim 20 Günlük Servisli Program"
+        ]
+      },
+      {
+        "url": "https://www.ikbalturizm.com.tr/kategori/turlar,umre-turlari/",
+        "tours": 40,
+        "upcoming": 40,
+        "dated": 0,
+        "method": "kart",
+        "sample": [
+          "Tur 1810 - 18 Ekim 14 Günlük Servisli Program ( Medine )",
+          "20 Ekim 20 Günlük Servisli Program"
+        ]
+      },
+      {
+        "url": "https://www.ikbalturizm.com.tr/umre/",
+        "tours": 40,
+        "upcoming": 40,
+        "dated": 0,
+        "method": "kart",
+        "sample": [
+          "Tur 1810 - 18 Ekim 14 Günlük Servisli Program ( Medine )",
+          "20 Ekim 20 Günlük Servisli Program"
+        ]
+      }
+    ],
+    "sikayetvar": {
+      "slug": "ikbal-turizm",
+      "url": "https://www.sikayetvar.com/ikbal-turizm",
+      "brand_name": "İkbal Turizm",
+      "rating": 1.1,
+      "complaints": 75,
+      "resolved": 0,
+      "resolve_ratio": 0,
+      "surveys": 31,
+      "complaints_1y": 56,
+      "resolve_ratio_1y": 0,
+      "stars": {
+        "1": 30,
+        "3": 1
+      },
+      "fetched_at": "2026-10-12T22:16:22",
+      "satisfaction": 0
+    },
+    "home_final": "https://www.ikbalturizm.com.tr"
+  },
+  {
+    "name": "Nil Tur",
+    "web": "www.niltur.com",
+    "size_rank": 14,
+    "pages": [
+      {
+        "url": "https://niltur.com/tr",
+        "tours": 20,
+        "upcoming": 20,
+        "dated": 20,
+        "method": "kart",
+        "sample": [
+          "Büyük Özbekistan Turu - Ekim",
+          "Ege'nin İncileri & İskenderiye - Aroya Cruise"
+        ]
+      },
+      {
+        "url": "https://niltur.com/tr/umre-turlari-tc11406",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://niltur.com/tr/1001-grup-7-gece-8-gun-5-yildizli-otellerde-umre-programi-t66129",
+        "tours": 6,
+        "upcoming": 6,
+        "dated": 6,
+        "method": "kart",
+        "sample": [
+          "1002. Grup - Ekim Dönemi - 5★ Yakın Mesafe Umre Programı (8 Gün)",
+          "1005. Grup - Ekim Dönemi - 5★ Yakın Mesafe Umre Programı (14 Gün)"
+        ]
+      },
+      {
+        "url": "https://niltur.com/tr/1002-grup-7-gece-8-gun-5-yildizli-otellerde-umre-programi-t66127",
+        "tours": 6,
+        "upcoming": 6,
+        "dated": 6,
+        "method": "kart",
+        "sample": [
+          "1001. Grup - Ekim Dönemi - 5★ Yakın Mesafe Umre Programı (8 Gün)",
+          "1005. Grup - Ekim Dönemi - 5★ Yakın Mesafe Umre Programı (14 Gün)"
+        ]
+      },
+      {
+        "url": "https://niltur.com/tr/1102-grup-8-gece-3-gun-5-yildizli-otellerde-umre-programi-t66108",
+        "tours": 6,
+        "upcoming": 6,
+        "dated": 6,
+        "method": "kart",
+        "sample": [
+          "1001. Grup - Ekim Dönemi - 5★ Yakın Mesafe Umre Programı (8 Gün)",
+          "1004. Grup - Ekim Dönemi – 5★ Yakın Mesafe Umre Programı (10 Gün)"
+        ]
+      },
+      {
+        "url": "https://niltur.com/tr/1103-grup-7-gece-8-gun-5-yildizli-otellerde-umre-programi-t66106",
+        "tours": 6,
+        "upcoming": 6,
+        "dated": 6,
+        "method": "kart",
+        "sample": [
+          "1001. Grup - Ekim Dönemi - 5★ Yakın Mesafe Umre Programı (8 Gün)",
+          "1004. Grup - Ekim Dönemi – 5★ Yakın Mesafe Umre Programı (10 Gün)"
+        ]
+      }
+    ],
+    "sikayetvar": null,
+    "home_final": "https://niltur.com/tr"
+  },
+  {
+    "name": "Güvenç Turizm",
+    "web": "hacumre.guvencturizm.com",
+    "size_rank": 15,
+    "pages": [
+      {
+        "url": "https://hacumre.guvencturizm.com",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://hacumre.guvencturizm.com/umre.php",
+        "tours": 10,
+        "upcoming": 8,
+        "dated": 8,
+        "method": "kart",
+        "sample": [
+          "Aralık-Ocak Umresi",
+          "Aralık-Ocak Umresi"
+        ]
+      },
+      {
+        "url": "https://hacumre.guvencturizm.com/hac.php",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://hacumre.guvencturizm.com/index.php",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://hacumre.guvencturizm.com/bilgi.php?konu=plaketler",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://hacumre.guvencturizm.com/basvuru.php",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      }
+    ],
+    "sikayetvar": {
+      "slug": "guvenc-turizm",
+      "url": "https://www.sikayetvar.com/guvenc-turizm",
+      "brand_name": "Güvenç Turizm",
+      "rating": 4.0,
+      "complaints": 4,
+      "resolved": 2,
+      "resolve_ratio": 100,
+      "surveys": 2,
+      "complaints_1y": 2,
+      "resolve_ratio_1y": 100,
+      "stars": {
+        "4": 1,
+        "5": 1
+      },
+      "fetched_at": "2026-10-12T22:16:25",
+      "satisfaction": 100
+    },
+    "home_final": "https://hacumre.guvencturizm.com"
+  },
+  {
+    "name": "Aksatur",
+    "web": "aksatur.com",
+    "size_rank": 16,
+    "pages": [
+      {
+        "url": "https://aksatur.com",
+        "tours": 23,
+        "upcoming": 23,
+        "dated": 23,
+        "method": "kart",
+        "sample": [
+          "Ak004",
+          "Ak005"
+        ]
+      },
+      {
+        "url": "https://aksatur.com/umre-turlari",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://aksatur.com/luks-umre-turlari",
+        "tours": 1,
+        "upcoming": 1,
+        "dated": 1,
+        "method": "kart",
+        "sample": [
+          "Al011"
+        ]
+      },
+      {
+        "url": "https://aksatur.com/deluks-umre-turlari",
+        "tours": 1,
+        "upcoming": 1,
+        "dated": 1,
+        "method": "kart",
+        "sample": [
+          "Ad011"
+        ]
+      },
+      {
+        "url": "https://aksatur.com/ekonomik-umre-turlari",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://aksatur.com/kampanyali-umre-turlari",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      }
+    ],
+    "sikayetvar": null,
+    "home_final": "https://aksatur.com"
+  },
+  {
+    "name": "Ammar Turizm",
+    "web": "ammarturizm.com",
+    "size_rank": 17,
+    "pages": [
+      {
+        "url": "https://ammarturizm.com",
+        "tours": 6,
+        "upcoming": 6,
+        "dated": 6,
+        "method": "kart",
+        "sample": [
+          "14 Günlük Umre Turu",
+          "14 Günlük Umre Turu"
+        ]
+      }
+    ],
+    "sikayetvar": null,
+    "home_final": "https://ammarturizm.com"
+  },
+  {
+    "name": "Postallı Turizm",
+    "web": "postalli.com.tr",
+    "size_rank": 18,
+    "pages": [
+      {
+        "url": "https://postalli.com.tr",
+        "tours": 12,
+        "upcoming": 12,
+        "dated": 10,
+        "method": "kart",
+        "sample": [
+          "15 Günlük Umre Turu",
+          "20 Günlük Umre Turu"
+        ]
+      },
+      {
+        "url": "https://postalli.com.tr/umreler.php",
+        "tours": 11,
+        "upcoming": 11,
+        "dated": 11,
+        "method": "kart",
+        "sample": [
+          "20 Ekim 2026",
+          "26 Ekim 2026"
+        ]
+      }
+    ],
+    "sikayetvar": {
+      "slug": "postalli-turizm",
+      "url": "https://www.sikayetvar.com/postalli-turizm",
+      "brand_name": "Postallı Turizm",
+      "rating": 1.9,
+      "complaints": 43,
+      "resolved": 1,
+      "resolve_ratio": 6,
+      "surveys": 16,
+      "complaints_1y": 14,
+      "resolve_ratio_1y": 14,
+      "stars": {
+        "1": 14,
+        "3": 1,
+        "5": 1
+      },
+      "fetched_at": "2026-10-12T22:16:29",
+      "satisfaction": 6
+    },
+    "home_final": "https://postalli.com.tr"
+  },
+  {
+    "name": "İklim Tur",
+    "web": "www.iklimtur.com",
+    "size_rank": 19,
+    "pages": [
+      {
+        "url": "https://www.iklimtur.com",
+        "tours": 21,
+        "upcoming": 21,
+        "dated": 17,
+        "method": "kart",
+        "sample": [
+          "15 Ekim Ekonomik 10 Gün Umre",
+          "15 Ekim Ekonomik 15 Gün Umre"
+        ]
+      },
+      {
+        "url": "https://www.iklimtur.com/umre-turlari",
+        "tours": 12,
+        "upcoming": 12,
+        "dated": 12,
+        "method": "kart",
+        "sample": [
+          "15 Ekim Ekonomik 10 Gün Umre",
+          "15 Ekim Ekonomik 15 Gün Umre"
+        ]
+      },
+      {
+        "url": "https://www.iklimtur.com/umre-anketi",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://www.iklimtur.com/vip-umre-programlari",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://www.iklimtur.com/tour/5-kasim-ekonomik-8-gun-umre",
+        "tours": 4,
+        "upcoming": 4,
+        "dated": 1,
+        "method": "kart",
+        "sample": [
+          "Medine: 3 Gece Ekonomik Oteller 350 mt.",
+          "5 Kasım 5 Yıldızlı 8 Gün Umre"
+        ]
+      },
+      {
+        "url": "https://www.iklimtur.com/tour/15-ekim-ekonomik-10-gun-umre",
+        "tours": 4,
+        "upcoming": 4,
+        "dated": 1,
+        "method": "kart",
+        "sample": [
+          "Mekke: 7 Gece Anwar Al Aseel Otel 1.800 mt.",
+          "15 Ekim Ekonomik 15 Gün Umre"
+        ]
+      }
+    ],
+    "sikayetvar": {
+      "slug": "iklim-tur",
+      "url": "https://www.sikayetvar.com/iklim-tur",
+      "brand_name": "İklim Tur",
+      "rating": 4.0,
+      "complaints": 1,
+      "resolved": 1,
+      "resolve_ratio": 100,
+      "surveys": 1,
+      "complaints_1y": 1,
+      "resolve_ratio_1y": 100,
+      "stars": {
+        "4": 1
+      },
+      "fetched_at": "2026-10-12T22:16:32",
+      "satisfaction": 100
+    },
+    "home_final": "https://www.iklimtur.com"
+  },
+  {
+    "name": "Ecmain Tur",
+    "web": "ecmaintur.com",
+    "size_rank": 20,
+    "pages": [
+      {
+        "url": "https://ecmaintur.com",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://ecmaintur.com/turlar?t=Ramazan Umresi",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://ecmaintur.com/turlar?t=Okul Tatili Umresi",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      },
+      {
+        "url": "https://ecmaintur.com/turlar?t=Kandil Umresi",
+        "tours": 0,
+        "upcoming": 0,
+        "dated": 0,
+        "method": "",
+        "sample": []
+      }
+    ],
+    "sikayetvar": {
+      "slug": "ecmain-turizm",
+      "url": "https://www.sikayetvar.com/ecmain-turizm",
+      "brand_name": "Ecmain Turizm",
+      "rating": 5.0,
+      "complaints": 4,
+      "resolved": 3,
+      "resolve_ratio": 100,
+      "surveys": 3,
+      "complaints_1y": 3,
+      "resolve_ratio_1y": 100,
+      "stars": {
+        "5": 3
+      },
+      "fetched_at": "2026-10-12T22:16:35",
+      "satisfaction": 100
+    },
+    "home_final": "https://ecmaintur.com"
+  }
+]

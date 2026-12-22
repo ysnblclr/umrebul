@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UmreBul: umre turu ara ve karşılaştır</title>
+  <meta name="description" content="Umre acentelerinin turlarını tek yerden ara, fiyat ve şartlarını karşılaştır.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23123d33'/%3E%3Crect x='9' y='10' width='14' height='13' rx='1.5' fill='%23f4f7f6'/%3E%3Crect x='9' y='13' width='14' height='2.4' fill='%23c9962e'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css?v=5">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.4-2.9 8.4-7 10-4.1-1.6-7-5.6-7-10V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+    <symbol id="i-kaaba" viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="14" rx="1.5"/><path d="M5 10.5h14"/></symbol>
+    <symbol id="i-dome" viewBox="0 0 24 24"><path d="M4 20h16M6 20v-5a6 6 0 0 1 12 0v5M12 9V4M10.5 5.5h3"/></symbol>
+    <symbol id="i-meal" viewBox="0 0 24 24"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-2.2 0-3.5 2.5-3.5 6s1.3 4 3.5 4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 16v5M7 4h10v5a5 5 0 0 1-10 0zM17 6h3v1.5A3.5 3.5 0 0 1 16.6 11M7 6H4v1.5A3.5 3.5 0 0 0 7.4 11"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#results-title">Sonuçlara geç</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="/">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="8" width="18" height="17" rx="2"/><rect class="brand__band" x="7" y="12" width="18" height="3"/></svg>
+        <span>UmreBul</span>
+      </a>
+      <nav aria-label="Yardım">
+        <ul class="site-nav">
+          <li><button type="button" class="site-nav__link" data-dialog="agencies">En büyük 20 acente</button></li>
+          <li><button type="button" class="site-nav__link" data-dialog="sources">Kaynaklar</button></li>
+          <li><button type="button" class="site-nav__link" data-dialog="method">Nasıl sıralıyoruz?</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="search-band" aria-labelledby="search-title">
+    <div class="wrap">
+      <h1 id="search-title">Umre turu ara</h1>
+      <p class="data-status" id="dataStatus">Veriler yükleniyor</p>
+      <form class="search" id="searchForm" novalidate>
+        <div class="search__fields" id="searchFields"></div>
+        <button class="btn btn--accent search__submit" type="submit">Turları göster</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="wrap page">
+    <aside class="filters" id="filterPanel" aria-labelledby="filters-title">
+      <div class="filters__inner" id="filterHome">
+        <form id="filterForm" class="filter-form" novalidate>
+          <div class="filters__head">
+            <h2 id="filters-title">Filtreler</h2>
+            <button type="button" class="btn-link" id="clearAll">Tümünü temizle</button>
+          </div>
+          <div id="filterFields"></div>
+        </form>
+      </div>
+    </aside>
+
+    <main class="results" id="main">
+      <div class="results__head">
+        <h2 id="results-title" tabindex="-1">Sonuçlar</h2>
+        <p class="results__count" id="resultCount"></p>
+        <button type="button" class="btn btn--secondary only-narrow" id="openFilters">
+          <svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg>
+          <span>Filtreler</span><span class="count-pill" id="filterCount" hidden></span>
+        </button>
+      </div>
+
+      <div class="active-filters" id="activeFilters" hidden></div>
+
+      <div class="toolbar">
+        <fieldset class="segmented" id="sortGroup">
+          <legend>Sırala</legend>
+          <div class="segmented__options" id="sortOptions"></div>
+        </fieldset>
+        <fieldset class="segmented" id="roomGroup">
+          <legend>Fiyat gösterimi</legend>
+          <div class="segmented__options" id="roomOptions"></div>
+        </fieldset>
+      </div>
+
+      <ol class="tour-list" id="tourList" aria-labelledby="results-title"></ol>
+      <div class="results__more"><button type="button" class="btn btn--secondary" id="moreBtn" hidden>Daha fazla tur göster</button></div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Fiyat ve şartlar acente sitelerinden otomatik toplanır, hata içerebilir. Rezervasyondan önce acenteyle teyitleşin. Mesafede <strong>katalog</strong> ve <strong>bölge tahmini</strong> etiketli değerler yaklaşıktır.</p>
+    </div>
+  </footer>
+
+  <div class="compare-bar" id="compareBar" hidden>
+    <div class="wrap compare-bar__inner">
+      <p class="compare-bar__text"><span id="compareText"></span> <span class="compare-bar__msg" id="compareMsg"></span></p>
+      <div class="compare-bar__actions">
+        <button type="button" class="btn btn--secondary" id="compareClear">Seçimi temizle</button>
+        <button type="button" class="btn btn--primary" id="compareOpen">Karşılaştır</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="live" class="sr-only" role="status" aria-live="polite"></div>
+
+  <dialog class="dialog" id="dialog" aria-labelledby="dialogTitle">
+    <div class="dialog__head">
+      <h2 id="dialogTitle"></h2>
+      <button type="button" class="btn btn--ghost" data-close>
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span>Kapat</span>
+      </button>
+    </div>
+    <div class="dialog__body" id="dialogBody"></div>
+  </dialog>
+
+  <dialog class="dialog dialog--sheet" id="filterDialog" aria-labelledby="filterDialogTitle">
+    <div class="dialog__head">
+      <h2 id="filterDialogTitle">Filtreler</h2>
+      <button type="button" class="btn btn--ghost" data-close>
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span>Kapat</span>
+      </button>
+    </div>
+    <div class="dialog__body" id="filterDialogBody"></div>
+    <div class="dialog__foot">
+      <button type="button" class="btn btn--primary btn--block" data-close id="filterDone">Turları göster</button>
+    </div>
+  </dialog>
+
+  <script src="/static/lib.js?v=5"></script>
+  <script src="/static/app.js?v=5"></script>
+</body>
+</html>
