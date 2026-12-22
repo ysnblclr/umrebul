@@ -1,0 +1,67 @@
+name: Birleştir ve yayınla
+
+# CI, IronBee QA ya da CodeRabbit bitince çalışır. Kararı tools/merge_gate.py verir; her zaman main'deki sürümü
+# kullanılır, yani bir PR kendi kapısını gevşetemez. Kurallar: docs/CI.md
+on:
+  workflow_run:
+    workflows: [CI, IronBee QA]
+    types: [completed]
+  check_run:
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: PR numarası (kontrolü elle yeniden çalıştırmak için)
+        required: true
+        type: number
+
+permissions:
+  contents: read
+
+concurrency:
+  group: birlestir-${{ github.event.workflow_run.head_sha || github.event.check_run.head_sha || inputs.pr }}
+
+jobs:
+  birlestir:
+    name: Kapı
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success')
+      || (github.event_name == 'check_run' && github.event.check_run.app.slug == 'coderabbitai')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      statuses: read
+    outputs:
+      merge_sha: ${{ steps.kapi.outputs.merge_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - id: kapi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha || github.event.check_run.head_sha }}
+          PR: ${{ inputs.pr }}
+        run: python3 tools/merge_gate.py --repo "$GITHUB_REPOSITORY" --pr "$PR" --sha "$HEAD_SHA" --merge
+
+  test:
+    name: Birleşen sürüm
+    needs: birlestir
+    if: needs.birlestir.outputs.merge_sha != ''
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.birlestir.outputs.merge_sha }}
+
+  yayinla:
+    name: Spacefast
+    needs: [birlestir, test]
+    uses: ./.github/workflows/yayinla.yml
+    with:
+      ref: ${{ needs.birlestir.outputs.merge_sha }}
+    secrets:
+      SPACEFAST_TOKEN: ${{ secrets.SPACEFAST_TOKEN }}

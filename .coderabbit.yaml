@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: tr
+reviews:
+  profile: chill
+  # Bulgu varsa "değişiklik iste", hepsi çözülünce onayla. Birleştirme kapısı (tools/merge_gate.py) buna bakar.
+  auto_approvals:
+    enabled: true
+  # İnceleme hata verirse kontrol yeşil görünmesin
+  fail_commit_status: true
+  auto_review:
+    enabled: true
+    drafts: false
+    # Çok commit'li PR'larda inceleme kendiliğinden durmasın: incelenmeyen sürüm birleştirilmez
+    auto_pause_after_reviewed_commits: 0
+  path_filters:
+    - "!docker/seed/**"
+    - "!web/tokens.css"
+    - "!web/tokens.json"
+    - "!research/**"
+    - "!tests/fixtures/**"
+  path_instructions:
+    - path: "web/**"
+      instructions: >-
+        Arayüz kuralları docs/ARAYUZ_KURALLARI.md dosyasında. Dış veriden gelen her metin esc(), her bağlantı safeUrl()
+        ile yazılmalı. Emoji ve uzun tire kullanılmaz. Renkler yalnızca tokens.css değişkenlerinden gelir.
+    - path: "web/arama.js"
+      instructions: >-
+        umrebul/scoring.py ve umrebul/api.py içindeki /search ucuyla birebir aynı sonucu vermeli; biri değiştiyse öbürü de değişmeli.
+    - path: "umrebul/engine/**"
+      instructions: >-
+        Tarayıcı robots.txt'ye uymalı ve siteye istekler arasında beklemeli; bunları zayıflatan değişiklikleri işaretle.
+    - path: ".github/workflows/**"
+      instructions: >-
+        Action'lar commit özetiyle sabitlenmeli, izinler en az düzeyde olmalı, PR'dan gelen metin run: içine doğrudan yazılmamalı.

@@ -1,0 +1,154 @@
+"""Birleştirme kapısı: PR'ın son sürümünde her şey geçtiyse birleştirir, geçmediyse nedenini yazar.
+
+    python tools/merge_gate.py --repo sahip/depo --pr 12 [--merge]
+    python tools/merge_gate.py --repo sahip/depo --sha COMMIT [--merge]
+
+GitHub'ın kendi "auto-merge" özelliği özel depolarda ücretli plan istediği ve atlanan CodeRabbit incelemesini geçmiş
+saydığı için kural burada: emin olunamayan her durumda birleştirilmez. Yalnızca standart kitaplık ve `gh` kullanır.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+
+# Kontrolün adı ve onu yazması gereken uygulama (aynı adla başka bir uygulama kontrol yazarsa sayılmaz)
+REQUIRED = {"Testler": "github-actions", "Docker imajı": "github-actions", "IronBee QA": "github-actions", "CodeRabbit": "coderabbitai"}
+# Kapının ya da incelemenin kendisini değiştiren PR'ları insan birleştirir
+PROTECTED = (".github/", ".coderabbit.yaml", "tools/merge_gate.py")
+TRUSTED = {"OWNER", "MEMBER", "COLLABORATOR"}
+MANUAL_LABEL = "elle-birleştir"
+BAD = {"failure", "timed_out", "cancelled", "action_required", "startup_failure", "stale"}
+
+QUERY = """query($owner:String!,$name:String!,$n:Int!){repository(owner:$owner,name:$name){defaultBranchRef{name}
+ pullRequest(number:$n){number state isDraft isCrossRepository baseRefName headRefOid mergeable authorAssociation changedFiles
+  reviewDecision labels(first:50){nodes{name}} latestReviews(first:50){nodes{state author{login}}}
+  reviewThreads(first:100){pageInfo{hasNextPage} nodes{isResolved}}}}}"""
+
+
+def decide(pr: dict, checks: list[dict], statuses: list[dict], files: list[str]) -> list[str]:
+    """Birleştirmeye engel olan nedenler. Boş liste: birleştirilebilir."""
+    why = []
+    if pr["state"] != "OPEN":
+        return ["PR açık değil"]
+    if pr["isDraft"]:
+        why.append("PR taslak durumda")
+    if pr["baseRefName"] != pr["defaultBranch"]:
+        why.append(f"Hedef dal {pr['defaultBranch']} değil")
+    if pr["isCrossRepository"] or pr["authorAssociation"] not in TRUSTED:
+        why.append("PR depo dışından geliyor; elle incelenmeli")
+    if MANUAL_LABEL in {n["name"] for n in pr["labels"]["nodes"]}:
+        why.append(f"“{MANUAL_LABEL}” etiketi var")
+    if pr["mergeable"] != "MERGEABLE":
+        why.append("main ile çakışma var" if pr["mergeable"] == "CONFLICTING" else "GitHub birleştirilebilirliği henüz hesaplamadı")
+
+    if len(files) != pr["changedFiles"]:
+        why.append("Değişen dosyaların tamamı okunamadı")
+    guarded = sorted(f for f in files if f.startswith(PROTECTED))
+    if guarded:
+        why.append("Otomasyonun kendisi değişiyor, elle birleştirilmeli: " + ", ".join(guarded))
+
+    for name, app in REQUIRED.items():
+        runs = [c for c in checks if c["name"] == name and c["app"] == app]
+        if not runs:
+            why.append(f"{name}: henüz sonuç yok")
+        for c in runs:
+            if c["status"] != "completed":
+                why.append(f"{name}: sürüyor")
+            elif c["conclusion"] != "success":
+                # CodeRabbit atladığı ya da kotaya takıldığı incelemeyi skipped / neutral bildirir: incelenmiş sayılmaz
+                why.append(f"{name}: {c['conclusion']}")
+    for c in checks:
+        if c["name"] not in REQUIRED and c["conclusion"] in BAD:
+            why.append(f"{c['name']}: {c['conclusion']}")
+    why += [f"{s['context']}: {s['state']}" for s in statuses if s["state"] in ("failure", "error")]
+
+    blockers = {r["author"]["login"] if r["author"] else "?" for r in pr["latestReviews"]["nodes"] if r["state"] == "CHANGES_REQUESTED"}
+    if blockers or pr["reviewDecision"] == "CHANGES_REQUESTED":
+        why.append("Değişiklik istendi" + (": " + ", ".join(sorted(blockers)) if blockers else ""))
+    threads = pr["reviewThreads"]
+    unresolved = sum(not t["isResolved"] for t in threads["nodes"])
+    if unresolved:
+        why.append(f"Çözülmemiş {unresolved} inceleme yorumu var")
+    if threads["pageInfo"]["hasNextPage"]:
+        why.append("İnceleme yorumlarının tamamı okunamadı")
+    return why
+
+
+def gh(*args: str) -> object:
+    p = subprocess.run(["gh", "api", *args], capture_output=True, text=True, encoding="utf-8")
+    if p.returncode:
+        raise RuntimeError(p.stderr.strip() or p.stdout.strip())
+    return json.loads(p.stdout) if p.stdout.strip() else None
+
+
+def paged(path: str, pick: str) -> list:
+    """Tüm sayfalar. `pick`: her sayfadan alınacak liste için jq ifadesi."""
+    pages = gh("--paginate", "--slurp", path)
+    return [x for page in pages for x in (page if pick == "." else page[pick])]
+
+
+def pr_for_sha(repo: str, sha: str) -> int | None:
+    """Son sürümü tam olarak bu commit olan açık PR (eski commit'in geç biten kontrolü yok sayılır)."""
+    prs = [p["number"] for p in gh(f"repos/{repo}/commits/{sha}/pulls") if p["state"] == "open" and p["head"]["sha"] == sha]
+    return prs[0] if len(prs) == 1 else None
+
+
+def load(repo: str, number: int) -> tuple[dict, list, list, list]:
+    owner, name = repo.split("/")
+    for _ in range(6):  # GitHub çakışma durumunu ilk soruda hesaplamaya başlar
+        r = gh("graphql", "-f", f"query={QUERY}", "-f", f"owner={owner}", "-f", f"name={name}", "-F", f"n={number}")["data"]["repository"]
+        pr = {**r["pullRequest"], "defaultBranch": r["defaultBranchRef"]["name"]}
+        if pr["mergeable"] != "UNKNOWN":
+            break
+        time.sleep(4)
+    sha = pr["headRefOid"]
+    checks = [{"name": c["name"], "app": c["app"]["slug"], "status": c["status"], "conclusion": c["conclusion"]}
+              for c in paged(f"repos/{repo}/commits/{sha}/check-runs?per_page=100", "check_runs")]
+    statuses = gh(f"repos/{repo}/commits/{sha}/status?per_page=100")["statuses"]
+    files = []
+    for f in paged(f"repos/{repo}/pulls/{number}/files?per_page=100", "."):
+        files.append(f["filename"])
+    return pr, checks, statuses, files
+
+
+def write(env: str, text: str) -> None:
+    if os.environ.get(env):
+        with open(os.environ[env], "a", encoding="utf-8") as fh:
+            fh.write(text + "\n")
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo", required=True)
+    ap.add_argument("--pr", default="")
+    ap.add_argument("--sha", default="")
+    ap.add_argument("--merge", action="store_true", help="engel yoksa birleştir")
+    a = ap.parse_args(argv)
+    number = int(a.pr) if a.pr else pr_for_sha(a.repo, a.sha)
+    if number is None:
+        print("Bu commit açık bir PR'ın son sürümü değil; yapılacak iş yok.")
+        return 0
+    pr, checks, statuses, files = load(a.repo, number)
+    why = decide(pr, checks, statuses, files)
+    if why:
+        text = f"### PR {number} birleştirilmedi\n" + "\n".join(f"- {w}" for w in why)
+    elif not a.merge:
+        text = f"### PR {number} birleştirilebilir"
+    else:
+        # sha verildiği için, arada yeni bir commit geldiyse GitHub birleştirmeyi reddeder
+        merged = gh("-X", "PUT", f"repos/{a.repo}/pulls/{number}/merge", "-f", f"sha={pr['headRefOid']}", "-f", "merge_method=squash")
+        text = f"### PR {number} birleştirildi\n{merged['sha']}"
+        write("GITHUB_OUTPUT", f"merge_sha={merged['sha']}")
+    print(text)
+    write("GITHUB_STEP_SUMMARY", text)
+    return 0
+
+
+if __name__ == "__main__":
+    for s in (sys.stdout, sys.stderr):
+        s.reconfigure(encoding="utf-8")
+    raise SystemExit(main())

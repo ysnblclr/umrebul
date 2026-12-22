@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Sınanacak commit (birleştirme sonrası main)
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ inputs.ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testler:
+    name: Testler
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: pip install -q -r requirements-dev.txt
+      - name: Python testleri
+        run: python -m pytest -q --cov=umrebul --cov-report=term --cov-fail-under=85
+      - name: Arayüz testleri
+        run: node --test tests/js/*.test.js
+      - name: QA sunucusu açılıyor mu
+        run: |
+          python tools/qa_server.py --port 8840 &
+          curl -fsS --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null http://127.0.0.1:8840/health
+          curl -fsS http://127.0.0.1:8840/yayin/data/meta.json | jq -e '.tour_count > 100' > /dev/null
+
+  docker:
+    name: Docker imajı
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - run: docker build -q -t umrebul:ci .
+      - name: Konteyner açılıyor mu
+        run: |
+          # Zamanlayıcı kapalı: her PR'da acente siteleri taranmasın
+          docker run -d --name umrebul -p 127.0.0.1:8840:8840 --entrypoint sh umrebul:ci -c \
+            'cp /app/seed/umrebul.sqlite3 /data/ && UMREBUL_SCHEDULER=0 exec python -m umrebul.cli serve --host 0.0.0.0'
+          curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:8840/health | jq -e '.ok and .active_tours > 0' \
+            || { docker logs umrebul; exit 1; }

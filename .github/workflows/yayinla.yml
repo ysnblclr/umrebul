@@ -1,0 +1,86 @@
+name: Yayınla
+
+# Turları tarar, statik siteyi üretir ve Spacefast'e gönderir. Birleştirmeden sonra ve her sabah (fiyatlar güncellensin diye).
+on:
+  schedule:
+    - cron: "17 3 * * *" # 06:17 Türkiye
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ""
+    secrets:
+      SPACEFAST_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yayinla
+
+jobs:
+  yayinla:
+    name: Tara ve yayınla
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TZ: Europe/Istanbul
+      UMREBUL_DATA: ${{ github.workspace }}/data
+    steps:
+      - name: Spacefast ayarlı mı
+        id: ayar
+        env:
+          TOKEN: ${{ secrets.SPACEFAST_TOKEN }}
+          SPACE: ${{ vars.SPACEFAST_SPACE }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$SPACE" ]; then echo "hazir=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          mesaj="SPACEFAST_TOKEN (secret) ve SPACEFAST_SPACE (variable) tanımlı değil. Adımlar: docs/CI.md"
+          # Kurulum bitene kadar her sabah hata e-postası gelmesin; birleştirme sonrasında ise açıkça hata olsun
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then echo "::warning title=Yayın atlandı::$mesaj"; exit 0; fi
+          echo "::error title=Spacefast kurulmamış::$mesaj"; exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.ayar.outputs.hazir
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.ayar.outputs.hazir
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.ayar.outputs.hazir
+        with:
+          node-version: 24
+      # Veritabanı çalıştırmalar arasında önbellekte taşınır: fiyat geçmişi korunur, yalnızca zamanı gelen siteler taranır
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.ayar.outputs.hazir
+        with:
+          path: data
+          key: veri-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: veri-
+      - name: Turları tara
+        if: steps.ayar.outputs.hazir
+        run: |
+          pip install -q -r requirements.txt
+          python -m umrebul.cli crawl --due --workers 6 \
+            || echo "::warning title=Tarama sorunlu::Yayında son başarılı taramanın verisi kullanılacak; veri çok eskiyse sonraki adım durur."
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.ayar.outputs.hazir
+        with:
+          path: data
+          key: veri-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Siteyi üret
+        if: steps.ayar.outputs.hazir
+        run: python -m umrebul.cli export --out dist
+      - name: Spacefast'e gönder
+        if: steps.ayar.outputs.hazir
+        env:
+          SPACEFAST_TOKEN: ${{ secrets.SPACEFAST_TOKEN }}
+          SPACEFAST_SPACE: ${{ vars.SPACEFAST_SPACE }}
+        run: |
+          npx --yes spacefast@0.19.0 publish dist --prebuilt --json > receipt.json || { jq . receipt.json; exit 1; }
+          url=$(jq -er '.data.space.liveUrl' receipt.json)
+          echo "Yayında: $url ($(jq -r '.data.version.ref // "değişiklik yok"' receipt.json))" | tee -a "$GITHUB_STEP_SUMMARY"
