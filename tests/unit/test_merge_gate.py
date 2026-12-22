@@ -17,7 +17,7 @@ WF = ROOT / ".github" / "workflows"
 def pr(**kw):
     return {"number": 7, "state": "OPEN", "isDraft": False, "isCrossRepository": False, "baseRefName": "main", "defaultBranch": "main",
             "headRefOid": "abc", "mergeable": "MERGEABLE", "authorAssociation": "OWNER", "changedFiles": 1, "reviewDecision": None,
-            "labels": {"nodes": []}, "latestReviews": {"nodes": []},
+            "labels": {"nodes": []}, "latestOpinionatedReviews": {"nodes": []},
             "reviewThreads": {"pageInfo": {"hasNextPage": False}, "nodes": [{"isResolved": True}]}, **kw}
 
 
@@ -44,8 +44,8 @@ def test_all_green_merges():
     ({"authorAssociation": "CONTRIBUTOR"}, "depo dışından"),
     ({"labels": {"nodes": [{"name": g.MANUAL_LABEL}]}}, "etiketi"), ({"mergeable": "CONFLICTING"}, "çakışma"),
     ({"mergeable": "UNKNOWN"}, "hesaplamadı"), ({"changedFiles": 2}, "okunamadı"), ({"reviewDecision": "CHANGES_REQUESTED"}, "Değişiklik istendi"),
-    ({"latestReviews": {"nodes": [{"state": "CHANGES_REQUESTED", "author": {"login": "coderabbitai"}}]}}, "coderabbitai"),
-    ({"latestReviews": {"nodes": [{"state": "CHANGES_REQUESTED", "author": None}]}}, "Değişiklik istendi"),
+    ({"latestOpinionatedReviews": {"nodes": [{"state": "CHANGES_REQUESTED", "author": {"login": "coderabbitai"}}]}}, "coderabbitai"),
+    ({"latestOpinionatedReviews": {"nodes": [{"state": "CHANGES_REQUESTED", "author": None}]}}, "Değişiklik istendi"),
     ({"reviewThreads": {"pageInfo": {"hasNextPage": False}, "nodes": [{"isResolved": False}]}}, "Çözülmemiş 1"),
     ({"reviewThreads": {"pageInfo": {"hasNextPage": True}, "nodes": []}}, "tamamı okunamadı"),
 ])

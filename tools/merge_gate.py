@@ -25,7 +25,7 @@ BAD = {"failure", "timed_out", "cancelled", "action_required", "startup_failure"
 
 QUERY = """query($owner:String!,$name:String!,$n:Int!){repository(owner:$owner,name:$name){defaultBranchRef{name}
  pullRequest(number:$n){number state isDraft isCrossRepository baseRefName headRefOid mergeable authorAssociation changedFiles
-  reviewDecision labels(first:50){nodes{name}} latestReviews(first:50){nodes{state author{login}}}
+  reviewDecision labels(first:50){nodes{name}} latestOpinionatedReviews(first:50){nodes{state author{login}}}
   reviewThreads(first:100){pageInfo{hasNextPage} nodes{isResolved}}}}}"""
 
 
@@ -66,7 +66,8 @@ def decide(pr: dict, checks: list[dict], statuses: list[dict], files: list[str])
             why.append(f"{c['name']}: {c['conclusion']}")
     why += [f"{s['context']}: {s['state']}" for s in statuses if s["state"] in ("failure", "error")]
 
-    blockers = {r["author"]["login"] if r["author"] else "?" for r in pr["latestReviews"]["nodes"] if r["state"] == "CHANGES_REQUESTED"}
+    # "Opinionated": sonradan yazılan düz yorum, önceki "değişiklik istendi" kararını gizlemesin
+    blockers = {r["author"]["login"] if r["author"] else "?" for r in pr["latestOpinionatedReviews"]["nodes"] if r["state"] == "CHANGES_REQUESTED"}
     if blockers or pr["reviewDecision"] == "CHANGES_REQUESTED":
         why.append("Değişiklik istendi" + (": " + ", ".join(sorted(blockers)) if blockers else ""))
     threads = pr["reviewThreads"]
