@@ -2,7 +2,9 @@
 
     umrebul serve [--port 8840] [--scheduler]   web sunucusu (isteğe bağlı: içinde tarama motoru)
     umrebul crawl [--source ID ...] [--workers 6] [--no-cache]   şimdi tara
+    umrebul crawl --due                         yalnızca zamanı gelen kaynakları tara
     umrebul worker [--interval 60]              sürekli tarama motoru
+    umrebul export --out dist                   sunucusuz yayın dosyalarını üret
     umrebul status                              kaynakların sağlığı ve sıradaki tarama zamanı
     umrebul test-url URL [--source ID]          bir adresten tur çıkarmayı dene (kaydetmez)
     umrebul feed-validate DOSYA_VEYA_URL        acente beslemesini doğrula
@@ -35,6 +37,17 @@ def cmd_crawl(args) -> int:
     from .sources import load_sources
 
     db = DB()
+    if args.due:
+        from .engine.worker import tick
+        result = tick(db, workers=args.workers)
+        if not result:
+            print("Zamanı gelen kaynak yok.")
+            return 0
+        if not result.get("started"):
+            print(result["message"])
+            return 2
+        print(f"Çalıştırma #{result['run_id']}: {result['status']}. {result['tours']} tur, {result['errors']} sorunlu kaynak.")
+        return 0 if result["errors"] < result["sources"] else 1
     sources = [s for s in load_sources() if (s.id in args.source if args.source else s.enabled)]
     if not sources:
         print("Taranacak kaynak yok.")
@@ -80,6 +93,19 @@ def cmd_serve(args) -> int:
         # Motorun "çalıştırma N: ok" satırları da sunucu günlüğünde (Docker Desktop > Logs) görünsün
         logging.getLogger("umrebul").setLevel(logging.INFO)
     uvicorn.run("umrebul.api:app", host=args.host, port=args.port, log_level="info")
+    return 0
+
+
+def cmd_export(args) -> int:
+    from .db import DB
+    from .export import MIN_TOURS, ExportError, export_site
+
+    try:
+        r = export_site(DB(), Path(args.out), min_tours=MIN_TOURS if args.min_tours is None else args.min_tours)
+    except ExportError as e:
+        print(f"HATA: {e}")
+        return 1
+    print(f"{args.out}: {r['tours']} tur, {r['agencies']} acente, {r['bytes'] / 1024:.0f} KB")
     return 0
 
 
@@ -189,7 +215,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--source", action="append", help="yalnızca bu kaynak(lar)")
     p.add_argument("--workers", type=int, default=6)
     p.add_argument("--no-cache", action="store_true")
+    p.add_argument("--due", action="store_true", help="yalnızca tarama sıklığı dolan kaynaklar")
     p.set_defaults(func=cmd_crawl)
+
+    p = sub.add_parser("export", help="sunucusuz yayın dosyalarını üret")
+    p.add_argument("--out", default="dist")
+    p.add_argument("--min-tours", type=int, default=None, help="bundan az güncel tur varsa yayın üretme")
+    p.set_defaults(func=cmd_export)
 
     p = sub.add_parser("worker", help="sürekli tarama motoru")
     p.add_argument("--interval", type=float, default=60)

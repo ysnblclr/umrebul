@@ -6,6 +6,12 @@
       "runtimeExecutable": ".venv/Scripts/python.exe",
       "runtimeArgs": ["-m", "uvicorn", "umrebul.api:app", "--port", "8840"],
       "port": 8840
+    },
+    {
+      "name": "umrebul-qa",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": ["tools/qa_server.py", "--port", "8851"],
+      "port": 8851
     }
   ]
 }

@@ -12,7 +12,7 @@ import tokens  # noqa: E402
 
 WEB = ROOT / "web"
 PAGES = ["index.html", "admin.html"]
-SCRIPTS = ["app.js", "admin.js", "lib.js"]
+SCRIPTS = ["app.js", "admin.js", "lib.js", "arama.js", "veri.js"]
 # Emoji, dekoratif semboller, ok işaretleri ve uzun/orta tire
 FORBIDDEN = re.compile("[–—←-⇿☀-➿⭐✅❌\U0001F300-\U0001FAFF]")
 

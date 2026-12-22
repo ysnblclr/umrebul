@@ -9,7 +9,7 @@ echo === Python testleri (kapsam raporuyla) ===
 set "PYRC=%errorlevel%"
 echo.
 echo === JavaScript testleri ===
-where node >nul 2>nul && (node --test tests\js\lib.test.js) || echo Node.js kurulu değil, JavaScript testleri atlandı.
+where node >nul 2>nul && (node --test "tests/js/*.test.js") || echo Node.js kurulu değil, JavaScript testleri atlandı.
 echo.
 echo Ayrıntılı kapsam raporu: data\kapsam\index.html
 echo Canlı site testleri için: .venv\Scripts\python.exe -m pytest -m network
