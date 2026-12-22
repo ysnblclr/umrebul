@@ -55,10 +55,11 @@ jobs:
         with:
           node-version: 24
       # Veritabanı çalıştırmalar arasında önbellekte taşınır: fiyat geçmişi korunur, yalnızca zamanı gelen siteler taranır
+      # Herkese açık depoda dış PR'lar bu önbelleği okuyabilir: yalnızca veritabanı girer, kişisel veriler önce silinir
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: steps.ayar.outputs.hazir
         with:
-          path: data
+          path: data/umrebul.sqlite3
           key: veri-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: veri-
       - name: Turları tara
@@ -67,10 +68,11 @@ jobs:
           pip install -q -r requirements.txt
           python -m umrebul.cli crawl --due --workers 6 \
             || echo "::warning title=Tarama sorunlu::Yayında son başarılı taramanın verisi kullanılacak; veri çok eskiyse sonraki adım durur."
+          python -m umrebul.cli registry --strip
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: steps.ayar.outputs.hazir
         with:
-          path: data
+          path: data/umrebul.sqlite3
           key: veri-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Siteyi üret
         if: steps.ayar.outputs.hazir

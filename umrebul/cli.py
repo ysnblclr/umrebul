@@ -8,7 +8,7 @@
     umrebul status                              kaynakların sağlığı ve sıradaki tarama zamanı
     umrebul test-url URL [--source ID]          bir adresten tur çıkarmayı dene (kaydetmez)
     umrebul feed-validate DOSYA_VEYA_URL        acente beslemesini doğrula
-    umrebul registry                            Diyanet yetkili acente listesini güncelle
+    umrebul registry [--strip]                  Diyanet yetkili acente listesini güncelle (--strip: kişisel verileri sil)
     umrebul add URL                             yeni site için sources.json girdisi öner
 """
 from __future__ import annotations
@@ -172,9 +172,15 @@ def cmd_registry(args) -> int:
     from .config import DIYANET_AGENCY_LIST_URL
     from .db import DB
     from .fetcher import Fetcher
-    from .registry import parse_agency_pdf
+    from .registry import parse_agency_pdf, strip_personal
 
     db = DB()
+    if args.strip:
+        from .sources import raw_sources
+        strip_personal(db, raw_sources())
+        db.close()
+        print("Diyanet listesindeki kişisel veriler silindi; taradığımız acentelerin yetki bilgisi duruyor.")
+        return 0
     with Fetcher() as f:
         reg = parse_agency_pdf(f.get(DIYANET_AGENCY_LIST_URL).content)
     db.save_registry(reg)
@@ -247,7 +253,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("target")
     p.set_defaults(func=cmd_feed_validate)
 
-    sub.add_parser("registry", help="Diyanet listesini güncelle").set_defaults(func=cmd_registry)
+    p = sub.add_parser("registry", help="Diyanet listesini güncelle")
+    p.add_argument("--strip", action="store_true", help="indirmeden, eldeki listedeki ad ve telefonları sil")
+    p.set_defaults(func=cmd_registry)
 
     p = sub.add_parser("add", help="yeni kaynak öner")
     p.add_argument("url")

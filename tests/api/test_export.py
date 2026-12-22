@@ -128,6 +128,25 @@ def test_make_seed_strips_registry_but_keeps_verification(seeded, tmp_path):
     out.close()
 
 
+def test_strip_leaves_no_trace_in_database_files(seeded, monkeypatch, capsys):
+    from umrebul import cli, db
+    monkeypatch.setattr(db, "DB", lambda *a: seeded)
+    seeded.set_meta("registry_text", "1 1234 HİSAR TURİZM Cep: 0500 111 22 33 GİZLİ KİŞİ")
+    seeded.conn.execute("INSERT INTO agencies VALUES (1,'1234','HİSAR TURİZM GİZLİ KİŞİ')")
+    seeded.conn.commit()
+    path = seeded.path
+    assert cli.main(["registry", "--strip"]) == 0
+    raw = b"".join(p.read_bytes() for p in path.parent.glob(path.name + "*")).decode("utf-8", "ignore")
+    assert "HISAR TURIZM" in raw or "HİSAR TURIZM" in raw
+    assert "GİZLİ" not in raw and not PHONE.search(raw)
+
+
+def test_deploy_cache_holds_only_stripped_database():
+    wf = (ROOT / ".github" / "workflows" / "yayinla.yml").read_text("utf-8")
+    assert set(re.findall(r"^ {10}path: (.+)$", wf, re.M)) == {"data/umrebul.sqlite3"}
+    assert wf.index("crawl --due") < wf.index("registry --strip") < wf.index("actions/cache/save")
+
+
 # ------------------------------------------------------------------ tarayıcı araması = sunucu araması
 def queries(meta, n=70):
     rnd = random.Random(20261222)

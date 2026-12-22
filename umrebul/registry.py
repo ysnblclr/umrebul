@@ -89,3 +89,20 @@ def verify(fulltext: str, name: str, tursab_no: str | None) -> tuple[bool, str |
         if phrase in hay or (" " + " ".join(keys) + " ") in hay and len(keys[0]) >= 4:
             return True, "Diyanet 2026-2027 yetkili acente listesinde (isim eşleşmesi)"
     return False, "Diyanet 2026-2027 yetkili acente listesinde bulunamadı"
+
+
+def strip_personal(db, sources: list[dict]) -> None:
+    """Listenin ham metnini (yetkili adları, telefonları) veritabanından siler.
+
+    Yerine yalnızca taradığımız yetkili acenteler "sıra belge-no ACENTE ADI" biçiminde kalır; verify() aynı sonucu verir.
+    Sonraki tarama tam listeyi yeniden indirir. Veritabanı bu bilgisayarın dışına çıkmadan önce çağrılır.
+    """
+    full = db.registry_text()
+    ok = [s for s in sources if verify(full, s["name"], s.get("tursab_no"))[0]]
+    db.set_meta("registry_text", " ".join(f"{i} {s.get('tursab_no') or '0000'} {s['name'].upper()}" for i, s in enumerate(ok, 1)))
+    with db.lock:
+        db.conn.execute("DELETE FROM agencies")
+        db.conn.execute("DELETE FROM meta WHERE key='registry_updated'")
+        db.conn.commit()
+        db.conn.execute("VACUUM")  # silinen satırlar boş sayfalarda okunabilir kalmasın
+        db.conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")

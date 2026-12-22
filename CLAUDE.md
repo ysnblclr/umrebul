@@ -21,7 +21,8 @@ python tools/qa_server.py --port 8851     # ağsız örnek veri: / sunuculu, /ya
 ## Dikkat
 
 - Arama ve puanlama iki yerde: `umrebul/scoring.py` + `umrebul/api.py` ve `web/arama.js`. İkisi birlikte değişir; test karşılaştırır.
-- Diyanet listesinin ham metninde kişilerin adı ve telefonu var. Veritabanından dışarı (depo, yayın, günlük) çıkmaz.
+- Diyanet listesinin ham metninde kişilerin adı ve telefonu var. Bu bilgisayardan dışarı (depo, Actions önbelleği, yayın,
+  günlük) çıkmaz; veritabanı taşınacaksa önce `umrebul registry --strip`.
 - `docker/seed/umrebul.sqlite3` yalnızca `tools/make_seed.py` ile üretilir.
 - Arayüz kuralları docs/ARAYUZ_KURALLARI.md: emoji ve uzun tire yok, renkler jetonlardan.
 - `.bat` dosyaları CRLF, BOM'suz.

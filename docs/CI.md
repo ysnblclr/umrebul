@@ -32,13 +32,13 @@ Hesap açmak, uygulama yetkisi vermek ve anahtar girmek depo sahibinin işidir. 
 
 [github.com/apps/coderabbitai](https://github.com/apps/coderabbitai) adresinden yalnızca bu depoya kurun. Ayarlar `.coderabbit.yaml` içinde.
 
-Özel depoda satır satır inceleme ücretli plan (ya da deneme süresi) ister; ücretsiz planda yalnızca özet yazar ve kapı açılmaz.
-Herkese açık depolarda inceleme ücretsizdir.
+Bu depo herkese açık olduğu için inceleme ücretsizdir. Depo özele alınırsa satır satır inceleme ücretli plan ister; ücretsiz planda
+yalnızca özet yazar ve kapı açılmaz.
 
 ### 2. IronBee
 
 1. [console.ironbee.ai](https://console.ironbee.ai) hesabı açın, [GitHub uygulamasını](https://github.com/apps/ironbee-ai) bu depoya kurun
-   (özel depoda QA'nın kodu okuyabilmesi için şart).
+   (bulguları PR'a yazması ve güvenlik taraması için gerekli).
 2. Settings > Account sayfasındaki API anahtarını kopyalayıp şu komutun sorduğu yere yapıştırın:
 
    ```powershell
@@ -90,4 +90,4 @@ Kapı `main`'deki dosyadan çalıştığı için onu getiren ilk PR'ı kendisi b
 ## Yayın nasıl çalışır
 
 Spacefast statik dosya barındırır. `yayinla.yml` zamanı gelen siteleri tarar (veritabanı Actions önbelleğinde taşınır, fiyat geçmişi
-korunur), `umrebul export` ile siteyi üretir ve gönderir. Güncel tur sayısı 100'ün altına düşerse yayın durur, eski sürüm yerinde kalır.
+korunur; Diyanet listesindeki kişisel veriler önce silinir), `umrebul export` ile siteyi üretir ve gönderir. Güncel tur sayısı 100'ün altına düşerse yayın durur, eski sürüm yerinde kalır.
