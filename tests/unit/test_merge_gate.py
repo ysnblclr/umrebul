@@ -31,7 +31,7 @@ def checks(**override):
 
 
 def decide(p=None, c=None, s=(), f=("web/app.js",)):
-    return g.decide(p or pr(), checks() if c is None else c, list(s), list(f))
+    return g.decide(p or pr(), checks() if c is None else c, list(s), [{"filename": x} if isinstance(x, str) else x for x in f])
 
 
 def test_all_green_merges():
@@ -86,6 +86,12 @@ def test_automation_changes_need_a_person(path):
     assert "elle birleştirilmeli" in decide(f=[path])[0]
 
 
+def test_renaming_a_protected_file_needs_a_person():
+    moved = {"filename": "docs/eski.yaml", "previous_filename": ".coderabbit.yaml", "status": "renamed"}
+    assert decide(f=[moved]) == ["Otomasyonun kendisi değişiyor, elle birleştirilmeli: .coderabbit.yaml"]
+    assert decide(f=[{**moved, "previous_filename": "docs/yeni.md"}]) == []
+
+
 # ------------------------------------------------------------------ gh çağrılarıyla uçtan uca
 class FakeGh:
     def __init__(self, conclusion="success"):
@@ -97,6 +103,8 @@ class FakeGh:
         if path == "graphql":
             p = pr()
             return {"data": {"repository": {"defaultBranchRef": {"name": p.pop("defaultBranch")}, "pullRequest": p}}}
+        if "/pulls?state=open" in path:
+            return [[{"number": 9}, {"number": 7}]]
         if path.endswith("/pulls"):
             return [{"number": 7, "state": "open", "head": {"sha": "abc"}}, {"number": 3, "state": "closed", "head": {"sha": "abc"}},
                     {"number": 9, "state": "open", "head": {"sha": "baska"}}]
@@ -143,7 +151,35 @@ def test_stale_commit_is_ignored(monkeypatch, outputs):
     assert outputs("GITHUB_STEP_SUMMARY") == ""
 
 
+def test_sweep_merges_first_ready_pr_only(monkeypatch, outputs):
+    fake = FakeGh()
+    monkeypatch.setattr(g, "gh", fake)
+    assert g.main(["--repo", "a/b", "--pr", "", "--sha", "", "--merge"]) == 0
+    assert [c[2] for c in fake.calls if "PUT" in c] == ["repos/a/b/pulls/7/merge"]
+    monkeypatch.setattr(g, "gh", FakeGh("failure"))
+    assert g.main(["--repo", "a/b", "--merge"]) == 0
+    assert "PR 9 birleştirilmedi" in outputs("GITHUB_STEP_SUMMARY")
+
+
 # ------------------------------------------------------------------ iş akışları
+def test_every_deploy_path_tests_first_and_skips_old_versions():
+    text = (WF / "yayinla.yml").read_text("utf-8")
+    jobs = dict(re.findall(r"^  (\w+):\n((?:    .*\n|\n)+)", text.split("\njobs:\n")[1], re.M))
+    assert "ci.yml" in jobs["test"] and "needs: test" in jobs["kontrol"] and "commits/HEAD" in jobs["kontrol"]
+    assert "needs: kontrol" in jobs["yayinla"] and "needs.kontrol.outputs.yayinla == 'true'" in jobs["yayinla"]
+    assert [n for n, body in jobs.items() if "spacefast@" in body] == ["yayinla"]
+    assert not [p.name for p in WF.glob("*.yml") if p.name != "yayinla.yml" and "spacefast@" in p.read_text("utf-8")]
+
+
+def test_qa_runs_pr_code_away_from_the_account_key():
+    text = (WF / "ironbee-qa.yml").read_text("utf-8")
+    start = re.search(r"app_start_command: (.+)", text).group(1)
+    assert start == "docker start -a umrebul-qa"  # eylem bu komutu tırnak içine yapıştırıyor; tırnak ya da $ komutu bozar
+    assert "app_install_command" not in text and "app_build_command" not in text
+    create = text[text.index("docker create"):text.index("- uses: ironbee-ai/")]
+    assert "secrets." not in create and ":/app:ro" in create and "docker.sock" not in create
+
+
 def test_required_names_exist_in_workflows():
     text = "\n".join(p.read_text("utf-8") for p in WF.glob("*.yml"))
     for name, app in g.REQUIRED.items():

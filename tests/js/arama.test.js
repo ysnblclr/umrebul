@@ -34,6 +34,28 @@ test("searchTours: kaynak listeyi değiştirmez, bilinmeyen sıralama ve profil 
   assert.equal(list[0].score, undefined);
 });
 
+test("searchTours: nesneden miras kalan adlar profil ya da sıralama sayılmaz", () => {
+  for (const name of ["constructor", "__proto__", "toString"]) {
+    const r = searchTours([tour("x"), tour("y", { prices_usd: { 4: 500 } })], `sort=${name}&profile=${name}`);
+    assert.equal(r.total, 2);
+    assert.ok(r.items.every((t) => Number.isFinite(t.score)));
+  }
+});
+
+test("searchTours: direct=false aktarmalı uçuşları getirir, parametre yoksa hepsini", () => {
+  const list = [tour("d", { direct_flight: true }), tour("a", { direct_flight: false }), tour("b", { direct_flight: null })];
+  const ids = (q) => searchTours(list, q).items.map((t) => t.id).sort();
+  assert.deepEqual(ids("direct=true"), ["d"]);
+  assert.deepEqual(ids("direct=false"), ["a"]);
+  assert.deepEqual(ids(""), ["a", "b", "d"]);
+});
+
+test("searchTours: metin araması Türkçe harf farkını yok sayar, yalnızca görünen alanlara bakar", () => {
+  const list = [tour("1", { title: "LÜKS UMRE" }), tour("2", { mecca_hotel: { name: "İbis Otel" } }), tour("3", { license_note: "lüks" })];
+  assert.deepEqual(searchTours(list, "q=luks").items.map((t) => t.id), ["1"]);
+  assert.deepEqual(searchTours(list, "q=IBIS").items.map((t) => t.id), ["2"]);
+});
+
 test("searchTours: limit yalnızca listeyi keser, toplamı değiştirmez; boş liste hata vermez", () => {
   const r = searchTours([tour("1"), tour("2"), tour("3")], "limit=2");
   assert.equal(r.total, 3);

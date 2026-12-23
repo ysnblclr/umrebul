@@ -1,6 +1,6 @@
 """QA için tek komutla açılan sunucu. Ağa çıkmaz: başlangıç veritabanının tarihleri bugüne kaydırılmış geçici kopyasıyla çalışır.
 
-    python tools/qa_server.py [--port 8840]
+    python tools/qa_server.py [--port 8840] [--host 127.0.0.1]
 
     /          sunuculu sürüm (Docker'daki uygulama)     /admin   yönetim paneli
     /yayin/    sunucusuz sürüm (Spacefast'e giden dosyalar, aynı güvenlik başlıklarıyla)
@@ -68,9 +68,10 @@ if __name__ == "__main__":
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8840)
+    ap.add_argument("--host", default="127.0.0.1", help="konteynerde 0.0.0.0")
     args = ap.parse_args()
     try:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-            uvicorn.run(build_app(Path(tmp)), host="127.0.0.1", port=args.port, log_level="warning")
+            uvicorn.run(build_app(Path(tmp)), host=args.host, port=args.port, log_level="warning")
     except (sqlite3.Error, RuntimeError) as e:
         raise SystemExit(f"QA sunucusu açılamadı: {e}")

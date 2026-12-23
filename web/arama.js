@@ -47,6 +47,23 @@
     return [all.length ? Math.min(...all) : null, false];
   }
 
+  /** Yalnızca nesnenin kendi anahtarı: "constructor" gibi miras adlar geçerli seçim sayılmaz. */
+  const own = (obj, key, fallback) => (Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : fallback);
+
+  const FOLD = {
+    "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u", "Ç": "c", "Ğ": "g", "I": "i", "İ": "i", "Ö": "o", "Ş": "s", "Ü": "u",
+    "â": "a", "Â": "a", "î": "i", "Î": "i", "û": "u", "Û": "u", "é": "e", "ô": "o",
+    "\u2019": "'", "\u2018": "'", "\u00b4": "'", "`": "'", "\u2013": "-", "\u2014": "-", "\u00a0": " ",
+  }; // umrebul/textutil.py _FOLD ile aynı
+  /** Türkçe harf farkını yok sayan küçük harf: "Lüks" ile "LUKS" eşleşir. */
+  const fold = (s) => Array.from(s, (c) => own(FOLD, c, c.toLowerCase())).join("");
+
+  /** Serbest metin aramasının (q) baktığı alanlar: umrebul/api.py search_text ile aynı. */
+  function searchText(t) {
+    return fold([t.title, t.agency, t.departure_city, t.airline, t.mecca_hotel?.name, t.medina_hotel?.name, ...(t.tags || []), ...(t.features || [])]
+      .filter(Boolean).join(" "));
+  }
+
   const clamp = (v) => Math.max(0, Math.min(1, v));
 
   function reputationScore(rep) {
@@ -62,7 +79,7 @@
 
   /** Turlara puan ekler. Fiyat puanı verilen kümeye göre hesaplanır; bu yüzden filtreden sonra çağrılır. */
   function scoreAll(tours, { room = 4, profile = "dengeli" } = {}) {
-    const w = PROFILES[profile] || PROFILES.dengeli;
+    const w = own(PROFILES, profile, PROFILES.dengeli);
     const perNight = tours.map((t) => {
       const [price] = priceFor(t, room);
       const nights = t.nights || (t.days || 0) - 1;
@@ -102,11 +119,13 @@
   function searchTours(tours, params, { today = "" } = {}) {
     const q = params instanceof URLSearchParams ? params : new URLSearchParams(params);
     const num = (k) => (q.get(k) === null || q.get(k) === "" ? null : Number(q.get(k)));
-    const on = (k) => q.get(k) === "true";
+    const flag = (k) => (q.get(k) ? /^(true|1|on|yes)$/i.test(q.get(k)) : null); // parametre yoksa null: "false" ile aynı değil
     const room = num("room") ?? 4;
     const [city, month, firstCity] = [q.get("city"), q.get("month"), q.get("first_city")];
     const [minDays, maxDays, priceMax, maxDist] = [num("min_days"), num("max_days"), num("price_max"), num("max_dist")];
     const [starsMin, minRep, limit, offset] = [num("stars_min"), num("min_rep"), num("limit") ?? 60, num("offset") ?? 0];
+    const [dateFrom, dateTo, priceMin, direct] = [q.get("date_from"), q.get("date_to"), num("price_min"), flag("direct")];
+    const text = fold(q.get("q") || "");
     const [airlines, tags, agencies] = [q.getAll("airline"), q.getAll("tag"), q.getAll("agency")];
 
     const out = [];
@@ -116,23 +135,27 @@
       const ok = !(src.start_date && src.start_date < today)
         && (!city || src.departure_city == null || src.departure_city === city)
         && (!month || (src.start_date || "").startsWith(month))
+        && (!dateFrom || Boolean(src.start_date && src.start_date >= dateFrom))
+        && (!dateTo || Boolean(src.start_date && src.start_date <= dateTo))
         && (minDays === null || (src.days || 0) >= minDays)
         && (maxDays === null || (src.days || 999) <= maxDays)
+        && (priceMin === null || (price || 0) >= priceMin)
         && (priceMax === null || (price !== null && price <= priceMax))
         && (maxDist === null || (dist != null && dist <= maxDist))
         && (starsMin === null || (src.mecca_hotel?.stars || 0) >= starsMin)
         && (!airlines.length || airlines.some((a) => (src.airline || "").includes(a)))
-        && (!on("direct") || src.direct_flight === true)
+        && (direct === null || src.direct_flight === direct)
         && (!firstCity || src.first_city === firstCity)
         && tags.every((x) => (src.tags || []).includes(x))
         && (!agencies.length || agencies.includes(src.source_id))
-        && (!on("verified_only") || Boolean(src.license_verified))
-        && (!on("top20") || (src.size_rank || 99) <= 20)
-        && (minRep === null || (src.reputation?.rating || 0) >= minRep);
+        && (!flag("verified_only") || Boolean(src.license_verified))
+        && (!flag("top20") || (src.size_rank || 99) <= 20)
+        && (minRep === null || (src.reputation?.rating || 0) >= minRep)
+        && (!text || searchText(src).includes(text));
       if (ok) out.push({ ...src, price_usd: price, room_exact: exact });
     }
     scoreAll(out, { room, profile: q.get("profile") || "dengeli" });
-    const key = SORTS[q.get("sort")] || SORTS.onerilen;
+    const key = own(SORTS, q.get("sort"), SORTS.onerilen);
     out.sort((a, b) => { const [x, y] = [key(a), key(b)]; return x < y ? -1 : x > y ? 1 : 0; });
     return { total: out.length, items: out.slice(offset, offset + limit) };
   }

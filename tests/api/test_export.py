@@ -94,6 +94,21 @@ def test_foreign_folder_is_not_deleted(seeded, tmp_path):
     assert (tmp_path / "belgeler" / "tez.txt").exists()
 
 
+def test_folder_holding_other_files_is_not_deleted(seeded, tmp_path):
+    out = tmp_path / "d"
+    for _ in range(2):  # kendi eski çıktısının üzerine yazabilir
+        export_site(seeded, out, today=TODAY, min_tours=1)
+    (out / "tez.txt").write_text("önemli")
+    with pytest.raises(ExportError, match="silinmedi"):
+        export_site(seeded, out, today=TODAY, min_tours=1)
+    assert (out / "tez.txt").read_text() == "önemli"
+    # data/tours.json tek başına bizim çıktımız olduğunu göstermez
+    (tmp_path / "e" / "data").mkdir(parents=True)
+    (tmp_path / "e" / "data" / "tours.json").write_text("[]")
+    with pytest.raises(ExportError, match="silinmedi"):
+        export_site(seeded, tmp_path / "e", today=TODAY, min_tours=1)
+
+
 def test_disabled_and_past_tours_not_exported(seeded, tmp_path):
     export_site(seeded, tmp_path / "d", today=TODAY, min_tours=1)
     titles = {t["title"] for t in data(tmp_path / "d", "tours")}
@@ -141,6 +156,34 @@ def test_strip_leaves_no_trace_in_database_files(seeded, monkeypatch, capsys):
     assert "GİZLİ" not in raw and not PHONE.search(raw)
 
 
+def test_strip_removes_raw_page_text(seeded):
+    from umrebul.registry import strip_personal
+    tid, data = seeded.conn.execute("SELECT id, data FROM tours").fetchone()
+    seeded.conn.execute("UPDATE tours SET data=? WHERE id=?", (json.dumps({**json.loads(data), "raw_snippet": "HAM METİN"}), tid))
+    seeded.conn.commit()
+    before = {t["id"]: t["title"] for t in seeded.active_tours()}
+    strip_personal(seeded, [])
+    assert not [t for t in seeded.active_tours() if t.get("raw_snippet")]
+    assert {t["id"]: t["title"] for t in seeded.active_tours()} == before
+
+
+def test_strip_fails_while_another_reader_holds_old_pages(seeded, monkeypatch, capsys):
+    import sqlite3
+
+    from umrebul import cli, db
+    monkeypatch.setattr(db, "DB", lambda *a: seeded)
+    seeded.set_meta("registry_text", "1 1234 HİSAR TURİZM Cep: 0500 111 22 33 GİZLİ KİŞİ")
+    seeded.conn.execute("PRAGMA busy_timeout=50")
+    reader = sqlite3.connect(seeded.path, isolation_level=None)
+    reader.execute("BEGIN")
+    reader.execute("SELECT count(*) FROM meta").fetchone()
+    assert cli.main(["registry", "--strip"]) == 1
+    out = capsys.readouterr().out
+    assert "HATA" in out and "silindi" not in out
+    reader.execute("COMMIT")
+    reader.close()
+
+
 def test_deploy_cache_holds_only_stripped_database():
     wf = (ROOT / ".github" / "workflows" / "yayinla.yml").read_text("utf-8")
     assert set(re.findall(r"^ {10}path: (.+)$", wf, re.M)) == {"data/umrebul.sqlite3"}
@@ -161,7 +204,7 @@ def queries(meta, n=70):
         extras = {
             "city": rnd.choice(meta["cities"] or [""]), "month": rnd.choice(meta["months"]), "price_max": rnd.choice([1500, 2000, 3000]),
             "max_dist": rnd.choice([300, 700, 1500]), "stars_min": rnd.choice([3, 4, 5]), "first_city": rnd.choice(["Mekke", "Medine"]),
-            "min_rep": rnd.choice([3, 4]), "direct": "true", "verified_only": "true", "top20": "true",
+            "min_rep": rnd.choice([3, 4]), "direct": rnd.choice(["true", "false"]), "price_min": rnd.choice([1200, 1800]), "verified_only": "true", "top20": "true",
             "airline": pick(meta["airlines"], 2), "tag": pick(meta["tags"], 1), "agency": pick(agencies, 5),
         }
         for k in rnd.sample(sorted(extras), rnd.randint(0, 3)):
@@ -172,9 +215,20 @@ def queries(meta, n=70):
     return [urlencode({"limit": 60, **q}, doseq=True) for q in out]
 
 
+def single_filters(meta):
+    """Her filtre tek başına: hem eşleşen hem elenen tur olmalı (rastgele sorgular bir filtreyi atlayabilir)."""
+    mid = meta["months"][len(meta["months"]) // 2]
+    singles = {"date_from": f"{mid}-10", "date_to": f"{mid}-10", "price_min": 1800, "price_max": 1800, "direct": "true", "month": mid,
+               "min_days": 14, "max_days": 12, "max_dist": 700, "stars_min": 5, "min_rep": 3, "verified_only": "true", "top20": "true",
+               "first_city": "Medine", "tag": meta["tags"][0], "agency": meta["agencies"][0]["id"], "airline": meta["airlines"][0], "q": "HİLTON"}
+    return [urlencode({"limit": 60, k: v}) for k, v in singles.items()] + ["limit=60&direct=false"]
+
+
 @needs_node
 def test_browser_search_equals_server_search(real):
-    qs = queries(data(real["out"], "meta"))
+    meta = data(real["out"], "meta")
+    singles = single_filters(meta)
+    qs = singles + queries(meta)
     payload = {"tours": data(real["out"], "tours"), "today": date.today().isoformat(), "queries": qs}
     p = subprocess.run(["node", str(ROOT / "tests" / "js" / "arama_kosucu.js")], input=json.dumps(payload), capture_output=True,
                        text=True, encoding="utf-8", timeout=120)
@@ -188,6 +242,7 @@ def test_browser_search_equals_server_search(real):
         fields = ("id", "price_usd", "room_exact", "score", "score_parts", "price_drop_usd")
         assert js["items"] == [[t[k] for k in fields] for t in py["items"]], q
         nonempty += py["total"] > 0
+        assert q not in singles or 0 < py["total"] < meta["tour_count"], q
     assert nonempty > len(qs) * 0.6  # karşılaştırma boş listelerle geçmesin
 
 
@@ -215,8 +270,11 @@ def test_cli_crawl_due(seeded, monkeypatch, capsys):
     results = iter([None, {"started": False, "message": "sürüyor"},
                     {"started": True, "run_id": 1, "status": "tamamlandı", "tours": 5, "errors": 1, "sources": 2},
                     {"started": True, "run_id": 2, "status": "başarısız", "tours": 0, "errors": 2, "sources": 2}])
-    monkeypatch.setattr(worker, "tick", lambda *a, **k: next(results))
-    assert [cli.main(["crawl", "--due"]) for _ in range(4)] == [0, 2, 0, 1]
+    seen = []
+    monkeypatch.setattr(worker, "tick", lambda *a, **k: seen.append(k) or next(results))
+    assert [cli.main(["crawl", "--due", *extra]) for extra in ([], [], [], ["--source", "hisar", "--no-cache"])] == [0, 2, 0, 1]
+    assert seen[0]["only"] is None and seen[0]["ctx_kwargs"] == {"use_cache": True}
+    assert seen[3]["only"] == ["hisar"] and seen[3]["ctx_kwargs"] == {"use_cache": False}
 
 
 def test_qa_server_serves_both_versions(tmp_path):

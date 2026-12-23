@@ -26,6 +26,7 @@ from .db import DB
 from .registry import verify
 from .scoring import PROFILES, price_for, score_all
 from .sources import raw_sources
+from .textutil import fold
 
 STALE_HOURS = 72   # bu kadar süredir hiçbir taramada görülmeyen tur gösterilmez
 LOOPBACK = ("127.0.0.1", "::1", "localhost")
@@ -69,6 +70,13 @@ def _size_signals() -> dict[str, dict]:
     if not p.exists():
         return {}
     return {f["name"]: f for f in json.loads(p.read_text("utf-8"))["firms"]}
+
+
+def search_text(t: dict) -> str:
+    """Serbest metin aramasının (q) baktığı alanlar; Türkçe harf farkı yok sayılır (web/arama.js searchText ile aynı)."""
+    hotels = [(t.get(k) or {}).get("name") for k in ("mecca_hotel", "medina_hotel")]
+    parts = [t.get("title"), t.get("agency"), t.get("departure_city"), t.get("airline"), *hotels, *(t.get("tags") or []), *(t.get("features") or [])]
+    return fold(" ".join(p for p in parts if p))
 
 
 def upcoming_tours(d: DB, today: date) -> list[dict]:
@@ -168,7 +176,7 @@ def create_app(db: DB | None = None, *, admin_token: str | None = None, schedule
                 not verified_only or t.get("license_verified"),
                 not top20 or (t.get("size_rank") or 99) <= 20,
                 min_rep is None or ((t.get("reputation") or {}).get("rating") or 0) >= min_rep,
-                not q or q.lower() in json.dumps(t, ensure_ascii=False).lower(),
+                not q or fold(q) in search_text(t),
             )
             if all(checks):
                 out.append(t)

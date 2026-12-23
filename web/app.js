@@ -108,6 +108,8 @@ function renderStatus() {
   const r = meta.rates;
   const parts = [`${meta.tour_count} güncel tur, ${meta.agencies.length} kaynak.`];
   if (meta.last_crawl) parts.push(`Son tarama: ${fmtStamp.format(new Date(meta.last_crawl))}.`);
+  const old = meta.last_crawl ? UB.staleDays(meta.last_crawl) : 0;
+  if (old) parts.push(`Fiyatlar ${old} gündür yenilenmedi; karar vermeden acentenin sitesinden doğrulayın.`);
   if (r) parts.push(`Kur: 1 USD = ${r.rates.USD.toLocaleString("tr-TR", { maximumFractionDigits: 2 })} TL (${r.source}).`);
   $("#dataStatus").textContent = parts.join(" ");
 }

@@ -2,9 +2,9 @@
 
     python tools/merge_gate.py --repo sahip/depo --pr 12 [--merge]
     python tools/merge_gate.py --repo sahip/depo --sha COMMIT [--merge]
+    python tools/merge_gate.py --repo sahip/depo [--merge]        açık PR'ların hepsine bakar, ilk hazır olanı birleştirir
 
-GitHub'ın kendi "auto-merge" özelliği özel depolarda ücretli plan istediği ve atlanan CodeRabbit incelemesini geçmiş
-saydığı için kural burada: emin olunamayan her durumda birleştirilmez. Yalnızca standart kitaplık ve `gh` kullanır.
+GitHub'ın kendi "auto-merge" özelliği atlanan CodeRabbit incelemesini geçmiş saydığı için kural burada: emin olunamayan her durumda birleştirilmez. Yalnızca standart kitaplık ve `gh` kullanır.
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ QUERY = """query($owner:String!,$name:String!,$n:Int!){repository(owner:$owner,n
   reviewThreads(first:100){pageInfo{hasNextPage} nodes{isResolved}}}}}"""
 
 
-def decide(pr: dict, checks: list[dict], statuses: list[dict], files: list[str]) -> list[str]:
+def decide(pr: dict, checks: list[dict], statuses: list[dict], files: list[dict]) -> list[str]:
     """Birleştirmeye engel olan nedenler. Boş liste: birleştirilebilir."""
     why = []
     if pr["state"] != "OPEN":
@@ -47,7 +47,9 @@ def decide(pr: dict, checks: list[dict], statuses: list[dict], files: list[str])
 
     if len(files) != pr["changedFiles"]:
         why.append("Değişen dosyaların tamamı okunamadı")
-    guarded = sorted(f for f in files if f.startswith(PROTECTED))
+    # Yeniden adlandırmada eski yol da sayılır: korunan dosya başka ada taşınarak devre dışı bırakılamasın
+    names = {n for f in files for n in (f["filename"], f.get("previous_filename")) if n}
+    guarded = sorted(n for n in names if n.startswith(PROTECTED))
     if guarded:
         why.append("Otomasyonun kendisi değişiyor, elle birleştirilmeli: " + ", ".join(guarded))
 
@@ -110,9 +112,7 @@ def load(repo: str, number: int) -> tuple[dict, list, list, list]:
     checks = [{"name": c["name"], "app": c["app"]["slug"], "status": c["status"], "conclusion": c["conclusion"]}
               for c in paged(f"repos/{repo}/commits/{sha}/check-runs?per_page=100", "check_runs")]
     statuses = gh(f"repos/{repo}/commits/{sha}/status?per_page=100")["statuses"]
-    files = []
-    for f in paged(f"repos/{repo}/pulls/{number}/files?per_page=100", "."):
-        files.append(f["filename"])
+    files = paged(f"repos/{repo}/pulls/{number}/files?per_page=100", ".")
     return pr, checks, statuses, files
 
 
@@ -122,6 +122,25 @@ def write(env: str, text: str) -> None:
             fh.write(text + "\n")
 
 
+def review(repo: str, number: int, merge: bool) -> bool:
+    """PR'a bakar, sonucu yazar. Birleştirdiyse True."""
+    pr, checks, statuses, files = load(repo, number)
+    why = decide(pr, checks, statuses, files)
+    merged = None
+    if why:
+        text = f"### PR {number} birleştirilmedi\n" + "\n".join(f"- {w}" for w in why)
+    elif not merge:
+        text = f"### PR {number} birleştirilebilir"
+    else:
+        # sha verildiği için, arada yeni bir commit geldiyse GitHub birleştirmeyi reddeder
+        merged = gh("-X", "PUT", f"repos/{repo}/pulls/{number}/merge", "-f", f"sha={pr['headRefOid']}", "-f", "merge_method=squash")
+        text = f"### PR {number} birleştirildi\n{merged['sha']}"
+        write("GITHUB_OUTPUT", f"merge_sha={merged['sha']}")
+    print(text)
+    write("GITHUB_STEP_SUMMARY", text)
+    return merged is not None
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", required=True)
@@ -129,23 +148,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sha", default="")
     ap.add_argument("--merge", action="store_true", help="engel yoksa birleştir")
     a = ap.parse_args(argv)
-    number = int(a.pr) if a.pr else pr_for_sha(a.repo, a.sha)
-    if number is None:
-        print("Bu commit açık bir PR'ın son sürümü değil; yapılacak iş yok.")
-        return 0
-    pr, checks, statuses, files = load(a.repo, number)
-    why = decide(pr, checks, statuses, files)
-    if why:
-        text = f"### PR {number} birleştirilmedi\n" + "\n".join(f"- {w}" for w in why)
-    elif not a.merge:
-        text = f"### PR {number} birleştirilebilir"
+    if a.pr:
+        numbers = [int(a.pr)]
+    elif a.sha:
+        number = pr_for_sha(a.repo, a.sha)
+        numbers = [number] if number else []
     else:
-        # sha verildiği için, arada yeni bir commit geldiyse GitHub birleştirmeyi reddeder
-        merged = gh("-X", "PUT", f"repos/{a.repo}/pulls/{number}/merge", "-f", f"sha={pr['headRefOid']}", "-f", "merge_method=squash")
-        text = f"### PR {number} birleştirildi\n{merged['sha']}"
-        write("GITHUB_OUTPUT", f"merge_sha={merged['sha']}")
-    print(text)
-    write("GITHUB_STEP_SUMMARY", text)
+        numbers = sorted(p["number"] for p in paged(f"repos/{a.repo}/pulls?state=open&per_page=100", "."))
+    if not numbers:
+        print("Bakılacak açık PR yok (ya da bu commit bir PR'ın son sürümü değil).")
+    for n in numbers:
+        if review(a.repo, n, a.merge):
+            break  # main değişti: öbür PR'lar sonraki çalıştırmada yeni main'e göre değerlendirilir
     return 0
 
 

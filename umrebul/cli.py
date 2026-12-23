@@ -39,7 +39,7 @@ def cmd_crawl(args) -> int:
     db = DB()
     if args.due:
         from .engine.worker import tick
-        result = tick(db, workers=args.workers)
+        result = tick(db, workers=args.workers, only=args.source, ctx_kwargs={"use_cache": not args.no_cache})
         if not result:
             print("Zamanı gelen kaynak yok.")
             return 0
@@ -177,9 +177,14 @@ def cmd_registry(args) -> int:
     db = DB()
     if args.strip:
         from .sources import raw_sources
-        strip_personal(db, raw_sources())
-        db.close()
-        print("Diyanet listesindeki kişisel veriler silindi; taradığımız acentelerin yetki bilgisi duruyor.")
+        try:
+            strip_personal(db, raw_sources())
+        except RuntimeError as e:
+            print(f"HATA: {e}")
+            return 1
+        finally:
+            db.close()
+        print("Diyanet listesindeki kişisel veriler ve ham sayfa alıntıları silindi; taradığımız acentelerin yetki bilgisi duruyor.")
         return 0
     with Fetcher() as f:
         reg = parse_agency_pdf(f.get(DIYANET_AGENCY_LIST_URL).content)

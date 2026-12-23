@@ -32,20 +32,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-          cache: pip
+      # Eylem, hesap anahtarını uygulamayı başlatan komutun ortamına da koyar. PR'daki kod ve bağımlılıkları henüz incelenmediği
+      # için konteynerde çalışır: ortam değişkenleri, runner'ın dosyaları ve Docker oraya geçmez, depo salt okunur bağlanır.
+      - name: Uygulamanın konteyneri
+        run: |
+          docker create --name umrebul-qa -p 127.0.0.1:8840:8840 -v "$GITHUB_WORKSPACE:/app:ro" -w /app \
+            --cap-drop ALL --security-opt no-new-privileges \
+            -e PYTHONDONTWRITEBYTECODE=1 -e UMREBUL_DATA=/tmp/veri -e UMREBUL_LOCAL_NETS=172.16.0.0/12 \
+            python:3.12-slim sh -c "pip install -q --root-user-action=ignore -r requirements.txt && exec python tools/qa_server.py --host 0.0.0.0 --port 8840"
       - uses: ironbee-ai/ironbee-action@425cb78d537f09e720b779e8a5f6ada04de58be8 # v1.9.0
         with:
           ironbee_api_key: ${{ secrets.IRONBEE_API_KEY }}
-          # Özel depoda IronBee GitHub App'inin kurulu olması gerekir (docs/CI.md)
           verification_mode: platform
           verification_type: web
           # Yalnızca raporlar. Düzeltme commit'i yeni bir sürüm olur ve öbür kontrolleri geçersiz kılardı.
           verification_apply_fix: "false"
-          app_install_command: pip install -q -r requirements.txt
-          app_start_command: python tools/qa_server.py --port 8840
+          # Tırnaksız tek komut: eylem bunu kendi betiklerinin içine de yapıştırıyor. Konteyneri yukarıdaki adım hazırladı.
+          app_start_command: docker start -a umrebul-qa
+          app_wait_seconds: "180"
           app_port: "8840"
           verification_context: |
             UmreBul, umre turlarını karşılaştıran Türkçe bir sitedir. Giriş yapmak gerekmez. Veri sabit bir örnektir.

@@ -39,10 +39,6 @@ def make_seed(source: Path, target: Path, sources: list[dict]) -> dict:
         c.execute(f"DELETE FROM {table}")
     c.execute("DELETE FROM tours WHERE active=0")
     c.execute("DELETE FROM price_history WHERE tour_id NOT IN (SELECT id FROM tours)")
-    for tid, data in c.execute("SELECT id, data FROM tours").fetchall():
-        d = json.loads(data)
-        d.pop("raw_snippet", None)
-        c.execute("UPDATE tours SET data=? WHERE id=?", (json.dumps(d, ensure_ascii=False), tid))
     c.commit()
     strip_personal(db, sources)
     stats = {"tours": c.execute("SELECT count(*) FROM tours").fetchone()[0], "schema": db.version}

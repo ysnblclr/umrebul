@@ -94,3 +94,10 @@ test("sparkPoints: uç noktalar ve boş veri", () => {
   const pts = UB.sparkPoints([0, 10], 80, 20).split(" ");
   assert.deepEqual(pts, ["0.0,19.0", "80.0,1.0"]);
 });
+
+test("staleDays: bir günlük veri olağan, iki günden eskisi uyarılır", () => {
+  const now = new Date("2026-12-23T10:00:00").getTime();
+  assert.equal(UB.staleDays("2026-12-22T06:20:00", now), 0);
+  assert.equal(UB.staleDays("2026-12-21T09:00:00", now), 2);
+  assert.equal(UB.staleDays("2026-12-13T09:00:00", now), 10);
+});

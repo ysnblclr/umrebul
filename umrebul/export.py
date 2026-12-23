@@ -44,6 +44,13 @@ def static_index(html: str) -> str:
     return out
 
 
+def is_own_output(folder: Path) -> bool:
+    """Klasör bizim eski çıktımız mı: sayfa statik sürüm işaretini taşımalı, yanında başka hiçbir şey olmamalı."""
+    index = folder / "index.html"
+    return ({p.name for p in folder.iterdir()} <= {"index.html", "_headers", "static", "data"}
+            and index.is_file() and 'data-kaynak="statik"' in index.read_text("utf-8", errors="ignore"))
+
+
 async def _api_json(db: DB, today: date | None) -> dict[str, object]:
     transport = httpx.ASGITransport(app=create_app(db, today=today, scheduler=False))
     async with httpx.AsyncClient(transport=transport, base_url="http://yerel") as c:
@@ -66,12 +73,13 @@ def export_site(db: DB, out: Path, *, today: date | None = None, min_tours: int 
     data = {**asyncio.run(_api_json(db, today)), "tours": tours}
 
     if out.exists() and any(out.iterdir()):
-        if not (out / "data" / "tours.json").exists():
+        if not is_own_output(out):
             raise ExportError(f"{out} boş değil ve eski bir yayın çıktısı değil; silinmedi")
         shutil.rmtree(out)
-    (out / "static").mkdir(parents=True)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(static_index((WEB_DIR / "index.html").read_text("utf-8")), "utf-8")  # önce işaret: yarıda kalırsa yeniden yazılabilsin
+    (out / "static").mkdir()
     (out / "data").mkdir()
-    (out / "index.html").write_text(static_index((WEB_DIR / "index.html").read_text("utf-8")), "utf-8")
     for name in ASSETS:
         shutil.copyfile(WEB_DIR / name, out / "static" / name)
     for name, value in data.items():

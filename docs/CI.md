@@ -6,9 +6,9 @@ Her iş bir PR ile gelir. PR'ın son sürümünde her şey geçince PR kendiliğ
 PR ─┬─ CI            testler, arayüz testleri, Docker imajı            her PR
     ├─ IronBee QA    uygulamayı gerçek tarayıcıda dener                her PR
     └─ CodeRabbit    kod incelemesi                                    her PR
-              └─▶ kapı (tools/merge_gate.py) ─▶ birleştir ─▶ main'i sına ─▶ turları tara ─▶ Spacefast
+              └─▶ kapı (tools/merge_gate.py) ─▶ birleştir ─▶ birleşen sürümü sına ─▶ turları tara ─▶ Spacefast
 Güvenlik             bağımlılık açıkları + IronBee tarama özeti        pazartesileri
-Yayınla              fiyatlar güncellensin diye yeniden yayın          her sabah 06:17
+Yayınla              aynı sınama + tarama + yayın                      her sabah 06:17 ve elle birleştirmeden sonra
 ```
 
 ## Kapının kuralları
@@ -22,7 +22,8 @@ Birleştirmek için hepsi gerekir; emin olunamayan durumda birleştirilmez. Nede
 - `.github/`, `.coderabbit.yaml` ya da kapının kendisi değiştiyse kapı durur, PR'ı insan birleştirir. (GitHub da Actions'ın
   iş akışı dosyası değiştirmesine izin vermez.)
 
-Bir yorumu elle çözdükten sonra kapı kendiliğinden yeniden çalışmaz: Actions > "Birleştir ve yayınla" > Run workflow > PR numarası.
+Kapı kontroller bittikçe ve yarım saatte bir çalışır; bir yorumu elle çözdükten sonra en geç yarım saatte yeniden bakar. Hemen
+baktırmak için: Actions > "Birleştir ve yayınla" > Run workflow > PR numarası.
 
 ## Bir kez yapılacak kurulum
 
@@ -40,14 +41,14 @@ yalnızca özet yazar ve kapı açılmaz.
 ### 2. IronBee
 
 1. [console.ironbee.ai](https://console.ironbee.ai) hesabı açın, [GitHub uygulamasını](https://github.com/apps/ironbee-ai) bu depoya kurun
-   (bulguları PR'a yazması ve güvenlik taraması için gerekli).
+   (bulguları PR'a yazması ve güvenlik taraması için gerekli). Depoyu elle seçin: sayfa bütün depoları seçili açar.
 2. Settings > Account sayfasındaki API anahtarını kopyalayıp şu komutun sorduğu yere yapıştırın:
 
    ```powershell
    gh secret set IRONBEE_API_KEY --repo ysnblclr/umrebul
    ```
 
-3. Settings > Code review: kapatın. İncelemeyi CodeRabbit yapıyor; ikisi birden aynı krediyi harcar.
+3. Projenin Settings > Code review sayfasında bu deponun incelemesini kapatın. İncelemeyi CodeRabbit yapıyor; IronBee'ninki QA'nın kredisini harcar.
 4. Güvenlik taraması: projenin Code security ayarında açın; Profile **Quick**, Scheduled scan **Monthly**.
    Proje kimliği adres çubuğunda (`/projects/<kimlik>/`). Haftalık özet için:
 
@@ -55,7 +56,7 @@ yalnızca özet yazar ve kapı açılmaz.
    gh variable set IRONBEE_PROJECT_ID --repo ysnblclr/umrebul
    ```
 
-Ücretsiz planda ayda 100 kredi var: QA'nın her dakikası 1 kredi, ilk Quick tarama 30 kredi, sonrakiler bunun yaklaşık üçte biri.
+Ücretsiz planda ayda 100 kredi var ve hesaptaki bütün depolar bunu paylaşır: QA'nın her dakikası 1 kredi, ilk Quick tarama 30 kredi, sonrakiler bunun yaklaşık üçte biri.
 
 ### 3. Spacefast
 
@@ -87,9 +88,20 @@ npx.cmd --yes spacefast@0.19.0 share grant --to public --role viewer --path '/**
 
 ### 4. İlk PR
 
-Kapı `main`'deki dosyadan çalıştığı için onu getiren ilk PR'ı kendisi birleştiremez; o PR elle birleştirilir.
+Kapı `main`'deki dosyadan çalıştığı için onu getiren ilk PR'ı kendisi birleştiremez; o PR elle birleştirilir. Elle birleştirme `Yayınla`yı kendiliğinden başlatır.
 
 ## Yayın nasıl çalışır
 
-Spacefast statik dosya barındırır. `yayinla.yml` zamanı gelen siteleri tarar (veritabanı Actions önbelleğinde taşınır, fiyat geçmişi
-korunur; Diyanet listesindeki kişisel veriler önce silinir), `umrebul export` ile siteyi üretir ve gönderir. Güncel tur sayısı 100'ün altına düşerse yayın durur, eski sürüm yerinde kalır.
+Spacefast statik dosya barındırır. `yayinla.yml` hangi yoldan başlarsa başlasın (kapı, elle birleştirme, sabah, elle) aynı sırayı izler:
+
+1. Yayınlanacak sürümü `ci.yml` ile sınar. Testi geçmeyen sürüm yayınlanmaz.
+2. Sürüm hâlâ `main`'in son sürümü mü diye bakar; değilse durur. Testi geç biten eski sürüm yenisinin üzerine yazamaz.
+3. Zamanı gelen siteleri tarar. Veritabanı Actions önbelleğinde taşınır, fiyat geçmişi korunur. Herkese açık depoda bu önbelleği
+   dış PR'lar da okuyabildiği için Diyanet listesindeki kişisel veriler ve ham sayfa alıntıları önce silinir.
+4. `umrebul export` ile siteyi üretir ve gönderir. Güncel tur sayısı 100'ün altına düşerse yayın durur, eski sürüm yerinde kalır;
+   son tarama iki günden eskiyse sayfa bunu ziyaretçiye yazar.
+
+GitHub, 60 gün hiç commit gelmeyen herkese açık depolarda zamanlanmış çalıştırmaları kapatır. Sabah güncellemesi durursa
+Actions > Yayınla > Enable workflow ile yeniden açın.
+
+QA'da PR'ın kodu, IronBee anahtarını görmeyen bir konteynerde çalışır (`ironbee-qa.yml`).

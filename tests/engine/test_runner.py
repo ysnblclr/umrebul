@@ -166,6 +166,16 @@ def test_worker_tick_runs_only_due_sources(site, ctx, db, sources_file, monkeypa
     assert worker.tick(db) is None                                # artık zamanı gelen yok
 
 
+def test_worker_tick_can_be_limited_to_sources(site, ctx, db, sources_file, monkeypatch):
+    sources_file([src("a").model_dump(), src("b").model_dump()])
+    site.routes[f"{BASE}/a"] = tours_html(2)
+    seen = {}
+    monkeypatch.setattr(worker, "prepare_context", lambda d, **kw: seen.update(kw) or ctx)
+    assert worker.tick(db, only=["yok"]) is None
+    result = worker.tick(db, only=["a"], ctx_kwargs={"use_cache": False})
+    assert [t["source_id"] for t in result["tasks"]] == ["a"] and seen == {"use_cache": False}
+
+
 def test_worker_loop_stops_cleanly(db, monkeypatch, sources_file):
     sources_file([])
     stop = threading.Event()

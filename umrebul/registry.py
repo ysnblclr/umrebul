@@ -8,6 +8,7 @@ PDF metni sütunları karışık çıkardığı için satırlar "en iyi çaba" i
 """
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 
@@ -92,10 +93,11 @@ def verify(fulltext: str, name: str, tursab_no: str | None) -> tuple[bool, str |
 
 
 def strip_personal(db, sources: list[dict]) -> None:
-    """Listenin ham metnini (yetkili adları, telefonları) veritabanından siler.
+    """Listenin ham metnini (yetkili adları, telefonları) ve turların ham sayfa alıntılarını veritabanından siler.
 
     Yerine yalnızca taradığımız yetkili acenteler "sıra belge-no ACENTE ADI" biçiminde kalır; verify() aynı sonucu verir.
     Sonraki tarama tam listeyi yeniden indirir. Veritabanı bu bilgisayarın dışına çıkmadan önce çağrılır.
+    Silinenlerin dosyadan gerçekten çıktığı doğrulanamazsa RuntimeError verir.
     """
     full = db.registry_text()
     ok = [s for s in sources if verify(full, s["name"], s.get("tursab_no"))[0]]
@@ -103,6 +105,12 @@ def strip_personal(db, sources: list[dict]) -> None:
     with db.lock:
         db.conn.execute("DELETE FROM agencies")
         db.conn.execute("DELETE FROM meta WHERE key='registry_updated'")
+        for tid, data in db.conn.execute("SELECT id, data FROM tours").fetchall():
+            tour = json.loads(data)
+            if tour.pop("raw_snippet", None) is not None:
+                db.conn.execute("UPDATE tours SET data=? WHERE id=?", (json.dumps(tour, ensure_ascii=False), tid))
         db.conn.commit()
         db.conn.execute("VACUUM")  # silinen satırlar boş sayfalarda okunabilir kalmasın
-        db.conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        # Başka bir bağlantı eski sürümü okuyorsa SQLite hata vermez, yalnızca "meşgul" der ve eski sayfalar dosyada kalır
+        if db.conn.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]:
+            raise RuntimeError("Veritabanını başka bir program okuyor; silinen veriler dosyada duruyor olabilir. O programı kapatıp yeniden deneyin.")

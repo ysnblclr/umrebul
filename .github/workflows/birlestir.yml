@@ -1,13 +1,16 @@
 name: Birleştir ve yayınla
 
-# CI, IronBee QA ya da CodeRabbit bitince çalışır. Kararı tools/merge_gate.py verir; her zaman main'deki sürümü
-# kullanılır, yani bir PR kendi kapısını gevşetemez. Kurallar: docs/CI.md
+# CI, IronBee QA ya da CodeRabbit bitince, ayrıca yarım saatte bir (elle çözülen yorumlar ve GitHub'ın iletmediği olaylar
+# için) çalışır. Kararı tools/merge_gate.py verir; her zaman main'deki sürümü kullanılır, yani bir PR kendi kapısını
+# gevşetemez. Kurallar: docs/CI.md
 on:
   workflow_run:
     workflows: [CI, IronBee QA]
     types: [completed]
   check_run:
     types: [completed]
+  schedule:
+    - cron: "7,37 * * * *" # açık PR'ların hepsine bakar
   workflow_dispatch:
     inputs:
       pr:
@@ -19,13 +22,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: birlestir-${{ github.event.workflow_run.head_sha || github.event.check_run.head_sha || inputs.pr }}
+  group: birlestir-${{ github.event.workflow_run.head_sha || github.event.check_run.head_sha || inputs.pr || 'hepsi' }}
 
 jobs:
   birlestir:
     name: Kapı
     if: >-
-      github.event_name == 'workflow_dispatch'
+      github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
       || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success')
       || (github.event_name == 'check_run' && github.event.check_run.app.slug == 'coderabbitai')
     runs-on: ubuntu-latest
@@ -49,17 +52,10 @@ jobs:
           PR: ${{ inputs.pr }}
         run: python3 tools/merge_gate.py --repo "$GITHUB_REPOSITORY" --pr "$PR" --sha "$HEAD_SHA" --merge
 
-  test:
-    name: Birleşen sürüm
+  yayinla:
+    name: Yayın
     needs: birlestir
     if: needs.birlestir.outputs.merge_sha != ''
-    uses: ./.github/workflows/ci.yml
-    with:
-      ref: ${{ needs.birlestir.outputs.merge_sha }}
-
-  yayinla:
-    name: Spacefast
-    needs: [birlestir, test]
     uses: ./.github/workflows/yayinla.yml
     with:
       ref: ${{ needs.birlestir.outputs.merge_sha }}
