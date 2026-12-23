@@ -38,7 +38,7 @@ jobs:
         run: |
           docker create --name umrebul-qa -p 127.0.0.1:8840:8840 -v "$GITHUB_WORKSPACE:/app:ro" -w /app \
             --cap-drop ALL --security-opt no-new-privileges \
-            -e PYTHONDONTWRITEBYTECODE=1 -e UMREBUL_DATA=/tmp/veri -e UMREBUL_LOCAL_NETS=172.16.0.0/12 \
+            -e TZ=Europe/Istanbul -e PYTHONDONTWRITEBYTECODE=1 -e UMREBUL_DATA=/tmp/veri -e UMREBUL_LOCAL_NETS=172.16.0.0/12 \
             python:3.12-slim sh -c "pip install -q --root-user-action=ignore -r requirements.txt && exec python tools/qa_server.py --host 0.0.0.0 --port 8840"
       - uses: ironbee-ai/ironbee-action@425cb78d537f09e720b779e8a5f6ada04de58be8 # v1.9.0
         with:
@@ -57,7 +57,7 @@ jobs:
               /        sunuculu sürüm (API: /api/search, /api/meta, /api/agencies, /api/sources)
               /yayin/  sunucusuz sürüm: ziyaretçilerin gördüğü site. Arama tarayıcıda, data/*.json üzerinde yapılır.
               /admin   yönetim paneli
-            Yönetim panelinde tarama BAŞLATMA: gerçek acente sitelerine istek gönderir.
+            Sunucu dışarıya kapalıdır: yönetim panelinden başlatılan tarama ve önizleme bağlantı hatasıyla biter, bu beklenen davranıştır.
             Dış bağlantılar (acente sayfaları) test kapsamı dışındadır.
           verification_prompt: |
             Değişen ekranları doğrula. Arayüz ya da arama değiştiyse iki sürümde de şunları dene ve sonuçların aynı olduğunu

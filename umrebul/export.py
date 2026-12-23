@@ -63,14 +63,20 @@ async def _api_json(db: DB, today: date | None) -> dict[str, object]:
 
 
 def export_site(db: DB, out: Path, *, today: date | None = None, min_tours: int = MIN_TOURS) -> dict:
-    drops = db.price_drops()
-    tours = upcoming_tours(db, today or date.today())
+    db.conn.commit()
+    db.conn.execute("BEGIN")  # turlar ve filtre seçenekleri aynı andaki veriden gelsin (motor bu sırada yazıyor olabilir)
+    try:
+        drops = db.price_drops()
+        tours = upcoming_tours(db, today or date.today())
+        data = asyncio.run(_api_json(db, today))
+    finally:
+        db.conn.rollback()
     for t in tours:
         t["price_drop_usd"] = drops.get(t["id"])
         t.pop("raw_snippet", None)
     if len(tours) < min_tours:
         raise ExportError(f"Yalnızca {len(tours)} güncel tur var (en az {min_tours} olmalı); yayın durduruldu")
-    data = {**asyncio.run(_api_json(db, today)), "tours": tours}
+    data["tours"] = tours
 
     if out.exists() and any(out.iterdir()):
         if not is_own_output(out):

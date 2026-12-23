@@ -107,8 +107,8 @@ function choice({ name, type, value, label, sub, checked, disabled = false, attr
 function renderStatus() {
   const r = meta.rates;
   const parts = [`${meta.tour_count} güncel tur, ${meta.agencies.length} kaynak.`];
-  if (meta.last_crawl) parts.push(`Son tarama: ${fmtStamp.format(new Date(meta.last_crawl))}.`);
-  const old = meta.last_crawl ? UB.staleDays(meta.last_crawl) : 0;
+  if (meta.last_crawl) parts.push(`Son tarama: ${fmtStamp.format(window.UB.stamp(meta.last_crawl))}.`);
+  const old = meta.last_crawl ? window.UB.staleDays(meta.last_crawl) : 0;
   if (old) parts.push(`Fiyatlar ${old} gündür yenilenmedi; karar vermeden acentenin sitesinden doğrulayın.`);
   if (r) parts.push(`Kur: 1 USD = ${r.rates.USD.toLocaleString("tr-TR", { maximumFractionDigits: 2 })} TL (${r.source}).`);
   $("#dataStatus").textContent = parts.join(" ");
@@ -638,7 +638,7 @@ async function openSources(opener) {
         return `<tr><th scope="row">${esc(s.name)}<br><a href="${esc(safeUrl(s.base_url))}" target="_blank" rel="noopener nofollow">${esc(hostOf(s.base_url))}<span class="sr-only"> (yeni sekmede açılır)</span></a>${s.note ? `<br><span class="muted">${esc(s.note)}</span>` : ""}</th>
           <td><span class="status ${ok ? "status--ok" : "status--warn"}">${icon(ok ? "check" : "alert", "icon--sm")}${esc(statusText[st.status] || "Taranmadı")}</span>${st.message ? `<br><span class="muted">${esc(st.message.split(";")[0].slice(0, 140))}</span>` : ""}</td>
           <td class="num">${st.tour_count ?? 0}</td>
-          <td>${st.last_run ? esc(fmtStamp.format(new Date(st.last_run))) : "Yok"}</td></tr>`;
+          <td>${st.last_run ? esc(fmtStamp.format(window.UB.stamp(st.last_run))) : "Yok"}</td></tr>`;
       }).join("")}</tbody></table></div>
     ${window.UB_VERI.statik ? "" : `<p class="muted">Yeni acente eklemek için komut satırında: <code>python -m umrebul.crawl --add https://acente.com</code></p>`}`;
   $("#dialogTitle").focus();

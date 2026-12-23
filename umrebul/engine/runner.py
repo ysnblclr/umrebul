@@ -112,7 +112,7 @@ def _run(sources, ctx, db, trigger, workers, on_task) -> dict:
     total = sum(s.tours for s in summaries)
     status = "tamamlandı" if not errors else ("kısmen tamamlandı" if errors < len(summaries) else "başarısız")
     db.finish_run(run_id, status, len(summaries), total, errors)
-    db.set_meta("last_crawl", datetime.now().isoformat(timespec="seconds"))
+    db.set_meta("last_crawl", datetime.now().astimezone().isoformat(timespec="seconds"))  # ziyaretçi başka saat diliminde olabilir
     return {"started": True, "run_id": run_id, "status": status, "sources": len(summaries), "tours": total,
             "errors": errors, "tasks": [s.__dict__ for s in summaries]}
 

@@ -94,6 +94,26 @@ def test_foreign_folder_is_not_deleted(seeded, tmp_path):
     assert (tmp_path / "belgeler" / "tez.txt").exists()
 
 
+def test_files_come_from_one_snapshot(seeded, tmp_path, monkeypatch):
+    import sqlite3
+
+    from umrebul import export
+    real = export.upcoming_tours
+
+    def then_engine_writes(db, today):
+        tours = real(db, today)
+        other = sqlite3.connect(db.path)
+        other.execute("UPDATE tours SET active=0")
+        other.commit()
+        other.close()
+        return tours
+
+    monkeypatch.setattr(export, "upcoming_tours", then_engine_writes)
+    export_site(seeded, tmp_path / "d", today=TODAY, min_tours=1)
+    assert data(tmp_path / "d", "meta")["tour_count"] == len(data(tmp_path / "d", "tours")) > 0
+    assert seeded.active_tours() == []
+
+
 def test_folder_holding_other_files_is_not_deleted(seeded, tmp_path):
     out = tmp_path / "d"
     for _ in range(2):  # kendi eski çıktısının üzerine yazabilir
@@ -154,6 +174,38 @@ def test_strip_leaves_no_trace_in_database_files(seeded, monkeypatch, capsys):
     raw = b"".join(p.read_bytes() for p in path.parent.glob(path.name + "*")).decode("utf-8", "ignore")
     assert "HISAR TURIZM" in raw or "HİSAR TURIZM" in raw
     assert "GİZLİ" not in raw and not PHONE.search(raw)
+
+
+def test_strip_refuses_while_a_crawl_is_running(seeded, monkeypatch, capsys):
+    from umrebul import cli, db
+    monkeypatch.setattr(db, "DB", lambda *a: seeded)
+    seeded.set_meta("registry_text", "1 1234 HİSAR TURİZM GİZLİ KİŞİ")
+    seeded.start_run("elle")
+    monkeypatch.setattr(seeded, "close", lambda: None)
+    assert cli.main(["registry", "--strip"]) == 1
+    assert "Tarama sürüyor" in capsys.readouterr().out
+    assert "GİZLİ" in seeded.registry_text()  # yarım temizlik yok
+
+
+def test_strip_detects_a_write_during_cleanup(seeded):
+    import sqlite3
+
+    from umrebul.registry import strip_personal
+    seeded.set_meta("registry_text", "1 1234 HİSAR TURİZM GİZLİ KİŞİ")
+    real, calls = seeded.registry_text, []
+
+    def registry_text():
+        calls.append(1)
+        if len(calls) == 2:  # temizlikten sonraki denetimden hemen önce motor listeyi geri yazıyor
+            other = sqlite3.connect(seeded.path)
+            other.execute("UPDATE meta SET value=? WHERE key='registry_text'", (json.dumps("GİZLİ KİŞİ"),))
+            other.commit()
+            other.close()
+        return real()
+
+    seeded.registry_text = registry_text
+    with pytest.raises(RuntimeError, match="başka bir program"):
+        strip_personal(seeded, [])
 
 
 def test_strip_twice_keeps_short_agency_names_verified(seeded):
@@ -287,6 +339,17 @@ def test_cli_crawl_due(seeded, monkeypatch, capsys):
     assert [cli.main(["crawl", "--due", *extra]) for extra in ([], [], [], ["--source", "hisar", "--no-cache"])] == [0, 2, 0, 1]
     assert seen[0]["only"] is None and seen[0]["ctx_kwargs"] == {"use_cache": True}
     assert seen[3]["only"] == ["hisar"] and seen[3]["ctx_kwargs"] == {"use_cache": False}
+
+
+def test_qa_server_cannot_reach_real_sites(monkeypatch):
+    import socket
+
+    import httpx
+    monkeypatch.setattr(socket, "create_connection", socket.create_connection)  # test bitince eski hâline döner
+    qa_server.block_network()
+    with pytest.raises(httpx.ConnectError, match="ağa çıkmaz"):
+        httpx.get("http://acente.example/")
+    assert "block_network()" in (ROOT / "tools" / "qa_server.py").read_text("utf-8").split("__main__")[1]
 
 
 def test_qa_server_serves_both_versions(tmp_path):

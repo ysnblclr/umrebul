@@ -66,6 +66,7 @@ jobs:
     timeout-minutes: 40
     concurrency:
       group: yayinla
+      queue: max # yeniden çalıştırılan eski bir iş, sırada bekleyen yeni yayını iptal etmesin
     env:
       TZ: Europe/Istanbul
       UMREBUL_DATA: ${{ github.workspace }}/data

@@ -17,6 +17,7 @@ import argparse
 import json
 import logging
 import re
+import sqlite3
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -179,7 +180,7 @@ def cmd_registry(args) -> int:
         from .sources import raw_sources
         try:
             strip_personal(db, raw_sources())
-        except RuntimeError as e:
+        except (RuntimeError, sqlite3.OperationalError) as e:
             print(f"HATA: {e}")
             return 1
         finally:

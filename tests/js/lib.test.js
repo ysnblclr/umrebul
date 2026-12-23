@@ -96,8 +96,15 @@ test("sparkPoints: uç noktalar ve boş veri", () => {
 });
 
 test("staleDays: bir günlük veri olağan, iki günden eskisi uyarılır", () => {
-  const now = new Date("2026-12-23T10:00:00").getTime();
+  const now = new Date("2026-12-23T10:00:00+03:00").getTime();
   assert.equal(UB.staleDays("2026-12-22T06:20:00", now), 0);
   assert.equal(UB.staleDays("2026-12-21T09:00:00", now), 2);
   assert.equal(UB.staleDays("2026-12-13T09:00:00", now), 10);
+});
+
+test("stamp: saat dilimi yazılmamış zaman Türkiye saatidir, yazılmışsa ona uyulur", () => {
+  assert.equal(UB.stamp("2026-12-21T06:20:00").toISOString(), "2026-12-21T03:20:00.000Z");
+  assert.equal(UB.stamp("2026-12-21T06:20:00+03:00").toISOString(), "2026-12-21T03:20:00.000Z");
+  assert.equal(UB.stamp("2026-12-21T06:20:00Z").toISOString(), "2026-12-21T06:20:00.000Z");
+  assert.equal(UB.staleDays("2026-12-21T06:20:00", Date.parse("2026-12-23T05:00:00Z")), 2);
 });

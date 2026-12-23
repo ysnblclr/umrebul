@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const statik = document.documentElement.dataset.kaynak === "statik";
-  let tours = null; // yalnızca sunucusuz yayında: bir kez indirilen tur listesi
+  let tours = null; // yalnızca sunucusuz yayında: bir kez indirilen tur listesinin sözü (iniyorsa da paylaşılır)
 
   async function getJson(url) {
     const r = await fetch(url);
@@ -22,8 +22,11 @@
     get: (name) => getJson(statik ? `data/${name}.json` : `/api/${name}`),
     async search(params) {
       if (!statik) return getJson("/api/search?" + params.toString());
-      if (!tours) tours = await getJson("data/tours.json");
-      return window.UB_ARAMA.searchTours(tours, params, { today: todayTr() });
+      if (!tours) {
+        tours = getJson("data/tours.json");
+        tours.catch(() => { tours = null; }); // sonraki arama yeniden denesin
+      }
+      return window.UB_ARAMA.searchTours(await tours, params, { today: todayTr() });
     },
   };
 })();

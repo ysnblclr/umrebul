@@ -41,8 +41,18 @@ def fresh_copy(target: Path, now: datetime | None = None) -> DB:
         db.conn.execute("UPDATE tours SET data=?, start_date=?, last_seen=? WHERE id=?",
                         (json.dumps(d, ensure_ascii=False), d.get("start_date"), now.isoformat(timespec="seconds"), r["id"]))
     db.conn.commit()
-    db.set_meta("last_crawl", now.isoformat(timespec="seconds"))
+    db.set_meta("last_crawl", now.astimezone().isoformat(timespec="seconds"))
     return db
+
+
+def block_network() -> None:
+    """Yönetim panelinden tarama başlatılsa bile gerçek acente sitelerine istek çıkmasın."""
+    import socket
+
+    def refuse(address, *args, **kwargs):
+        raise OSError(f"QA sunucusu ağa çıkmaz: {address[0]}")
+
+    socket.create_connection = refuse
 
 
 def build_app(workdir: Path):
@@ -70,6 +80,7 @@ if __name__ == "__main__":
     ap.add_argument("--port", type=int, default=8840)
     ap.add_argument("--host", default="127.0.0.1", help="konteynerde 0.0.0.0")
     args = ap.parse_args()
+    block_network()
     try:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             uvicorn.run(build_app(Path(tmp)), host=args.host, port=args.port, log_level="warning")

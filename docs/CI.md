@@ -19,6 +19,7 @@ Birleştirmek için hepsi gerekir; emin olunamayan durumda birleştirilmez. Nede
   CodeRabbit'in atladığı ya da kotaya takıldığı inceleme GitHub'da yeşil görünür, burada geçmiş sayılmaz.
 - Başka bir kontrol başarısız olmamalı, "değişiklik istendi" incelemesi ve çözülmemiş yorum kalmamalı.
 - PR depo sahibinden ya da ekipten gelmeli, taslak olmamalı, `elle-birleştir` etiketi taşımamalı.
+  Kapı etiketi birleştirmeden hemen önce okur; o anda durdurmak için PR'ı taslağa çevirin, GitHub taslağı birleştirmez.
 - `.github/`, `.coderabbit.yaml` ya da kapının kendisi değiştiyse kapı durur, PR'ı insan birleştirir. (GitHub da Actions'ın
   iş akışı dosyası değiştirmesine izin vermez.)
 
@@ -99,7 +100,7 @@ Spacefast statik dosya barındırır. `yayinla.yml` hangi yoldan başlarsa başl
    alınmış bir sürüm yenisinin üzerine yazamaz.
 3. Zamanı gelen siteleri tarar. Veritabanı Actions önbelleğinde taşınır, fiyat geçmişi korunur. Herkese açık depoda bu önbelleği
    dış PR'lar da okuyabildiği için Diyanet listesindeki kişisel veriler ve ham sayfa alıntıları önce silinir.
-   Önbelleğin yedeği yok: GitHub silerse (7 gün kullanılmazsa) geçmiş depodaki başlangıç verisinden yeniden başlar.
+   Yayın sonradan dursa bile tarama sonucu saklanır; fiyat gözlemi kaybolmaz. Önbelleğin yedeği yok: GitHub silerse (7 gün kullanılmazsa) geçmiş depodaki başlangıç verisinden yeniden başlar.
 4. `umrebul export` ile siteyi üretir ve gönderir. Güncel tur sayısı 100'ün altına düşerse yayın durur, eski sürüm yerinde kalır;
    son tarama iki günden eskiyse sayfa bunu ziyaretçiye yazar.
 

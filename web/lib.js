@@ -22,9 +22,11 @@
   const capTr = (s) => (s ? s.charAt(0).toLocaleUpperCase("tr-TR") + s.slice(1) : s);
   const fmtDist = (m) => (m >= 1000 ? `${(m / 1000).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} km` : `${Math.round(m)} m`);
   const pct = (v) => (v == null ? "?" : `%${v}`);
+  /** Sunucunun yazdığı an. Saat dilimi yazılmamışsa Türkiye saatidir; ziyaretçinin dilimine göre yorumlanmaz. */
+  const stamp = (s) => new Date(/(?:Z|[+-]\d\d:?\d\d)$/.test(s) ? s : s + "+03:00");
   /** Son taramanın üzerinden kaç tam gün geçti; 2 günden azsa 0 (her sabah tarandığı için bir gün olağan). */
   function staleDays(lastCrawl, now = Date.now()) {
-    const days = Math.floor((now - new Date(lastCrawl).getTime()) / 864e5);
+    const days = Math.floor((now - stamp(lastCrawl).getTime()) / 864e5);
     return days >= 2 ? days : 0;
   }
   const choiceKind = (n) => (n <= MAX_RADIOS ? "radio" : "select");
@@ -104,7 +106,7 @@
   }
 
   return {
-    MAX_RADIOS, SORT_KEYS, PALETTES, TAG_PAL, esc, safeUrl, toDate, capTr, fmtDist, pct, staleDays, choiceKind, palOf, initials,
+    MAX_RADIOS, SORT_KEYS, PALETTES, TAG_PAL, esc, safeUrl, toDate, capTr, fmtDist, pct, stamp, staleDays, choiceKind, palOf, initials,
     scoreLevel, repLevel, emptyState, stateToParams, paramsToState, sparkPoints, fmtDuration,
   };
 });
