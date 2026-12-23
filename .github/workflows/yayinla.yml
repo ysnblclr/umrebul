@@ -30,6 +30,9 @@ jobs:
   kontrol:
     name: Yayın koşulları
     needs: test
+    environment:
+      name: yayin
+      deployment: false # yalnızca anahtarın varlığına bakar
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -61,6 +64,7 @@ jobs:
   yayinla:
     name: Tara ve yayınla
     needs: kontrol
+    environment: yayin # anahtar bu ortamda; ortamı yalnızca main kullanabilir
     if: needs.kontrol.outputs.yayinla == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40

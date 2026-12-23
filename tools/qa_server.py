@@ -49,10 +49,16 @@ def block_network() -> None:
     """Yönetim panelinden tarama başlatılsa bile gerçek acente sitelerine istek çıkmasın."""
     import socket
 
+    from umrebul.engine import render
+
     def refuse(address, *args, **kwargs):
         raise OSError(f"QA sunucusu ağa çıkmaz: {address[0]}")
 
+    def no_browser(*args, **kwargs):
+        raise render.RenderUnavailable("QA sunucusu ağa çıkmaz")
+
     socket.create_connection = refuse
+    render.render = no_browser  # Chromium ayrı süreçtir, yukarıdaki engel onu kapsamaz
 
 
 def build_app(workdir: Path):

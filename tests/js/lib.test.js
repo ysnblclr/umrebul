@@ -108,3 +108,8 @@ test("stamp: saat dilimi yazılmamış zaman Türkiye saatidir, yazılmışsa on
   assert.equal(UB.stamp("2026-12-21T06:20:00Z").toISOString(), "2026-12-21T06:20:00.000Z");
   assert.equal(UB.staleDays("2026-12-21T06:20:00", Date.parse("2026-12-23T05:00:00Z")), 2);
 });
+
+test("adresteki bilinmeyen profil varsayılana döner, bilinenlerin hepsi korunur", () => {
+  for (const bad of ["yok", "constructor"]) assert.equal(UB.paramsToState(`profile=${bad}`).profile, "dengeli");
+  for (const p of Object.keys(require("../../web/arama.js").PROFILES)) assert.equal(UB.paramsToState(`profile=${p}`).profile, p);
+});

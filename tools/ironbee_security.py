@@ -13,8 +13,10 @@ import urllib.request
 
 URL = "https://api.service.ironbee.ai/v1/code-analysis/projects/{}/security"
 SEVERE = ("critical", "high")
-IDLE = {"off": "IronBee'de kod güvenliği kapalı", "none": "İlk tarama henüz çalışmadı", "failed": "Son tarama başarısız oldu",
-        "waiting_for_credits": "Tarama için IronBee kredisi yetmedi", "size_unsupported": "Depo tarama sınırından büyük"}
+# "ready" dışındaki durumlar: sayılar güncel bir taramadan gelmez, temiz sonuç sayılmaz
+NOT_READY = {"off": "IronBee'de kod güvenliği kapalı", "none": "İlk tarama henüz çalışmadı", "queued": "Tarama sırada bekliyor",
+             "running": "Tarama sürüyor", "failed": "Son tarama başarısız oldu", "waiting_for_credits": "Tarama için IronBee kredisi yetmedi",
+             "size_unsupported": "Depo tarama sınırından büyük", "execution_checkout_too_large": "Depo, kod çalıştırarak taramak için büyük"}
 
 
 def report(data: dict) -> tuple[int, str]:
@@ -22,8 +24,9 @@ def report(data: dict) -> tuple[int, str]:
     found = {k: sum((counts.get(kind) or {}).get(k, 0) for kind in ("confirmed", "sourceConfirmed")) for k in SEVERE}
     if any(found.values()):
         return 1, f"::error title=Güvenlik bulgusu::{found['critical']} kritik, {found['high']} yüksek açık bulgu var. Ayrıntı: https://console.ironbee.ai"
-    if data.get("status") in IDLE:
-        return 0, f"::warning title=IronBee güvenlik::{IDLE[data['status']]}. Adımlar: docs/CI.md"
+    status = data.get("status")
+    if status != "ready":
+        return 0, f"::warning title=IronBee güvenlik::{NOT_READY.get(status, f'Bilinmeyen tarama durumu: {status}')}. Adımlar: docs/CI.md"
     return 0, f"Kritik ya da yüksek açık bulgu yok (doğrulanmayı bekleyen: {counts.get('needsValidation', 0)})."
 
 

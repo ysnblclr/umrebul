@@ -75,10 +75,11 @@ npx.cmd --yes spacefast@0.19.0 spaces create --name UmreBul --slug umrebul
 gh variable set SPACEFAST_SPACE --repo ysnblclr/umrebul --body umrebul
 ```
 
-Yalnızca bu siteye yayın yapabilen, 1 yıl geçerli anahtar; ekrana yazılmadan doğrudan GitHub'a gider:
+Yalnızca bu siteye yayın yapabilen, 1 yıl geçerli anahtar; ekrana yazılmadan doğrudan GitHub'daki `yayin` ortamına gider. Bu ortamı
+yalnızca `main` dalı kullanabilir (Settings > Environments); başka daldaki bir iş akışı anahtarı okuyamaz:
 
 ```powershell
-(npx.cmd --yes spacefast@0.19.0 deploy-tokens create --name github-actions --space umrebul --live --expires 365d --show-secret --json | ConvertFrom-Json).data.token | gh secret set SPACEFAST_TOKEN --repo ysnblclr/umrebul
+(npx.cmd --yes spacefast@0.19.0 deploy-tokens create --name github-actions --space umrebul --live --expires 365d --show-secret --json | ConvertFrom-Json).data.token | gh secret set SPACEFAST_TOKEN --env yayin --repo ysnblclr/umrebul
 ```
 
 Yeni site yalnızca size görünür. Herkese açmak için:

@@ -8,6 +8,7 @@
   "use strict";
 
   const MAX_RADIOS = 6; // 6 ve daha az seçenek: radyo düğmesi; fazlası: açılır liste
+  const PROFILE_KEYS = ["dengeli", "butce", "konfor", "yasli"];
   const SORT_KEYS = ["onerilen", "fiyat", "gecelik", "mesafe", "tarih", "kisa"];
   const PALETTES = ["brand", "sky", "violet", "rose", "sun", "lime", "accent"];
   const TAG_PAL = {
@@ -74,7 +75,7 @@
     return p;
   }
 
-  /** Adres çubuğundaki sorgudan durum (bilinmeyen sıralama varsayılana döner). */
+  /** Adres çubuğundaki sorgudan durum (bilinmeyen sıralama ve profil varsayılana döner). */
   function paramsToState(query, state = emptyState()) {
     const q = query instanceof URLSearchParams ? query : new URLSearchParams(query);
     for (const k of ["room", "sort", "profile", "city", "month", ...SCALAR_KEYS]) if (q.get(k)) state[k] = q.get(k);
@@ -86,6 +87,7 @@
     q.getAll("tag").forEach((t) => state.tags.add(t));
     q.getAll("agency").forEach((a) => state.agencies.add(a));
     if (!SORT_KEYS.includes(state.sort)) state.sort = "onerilen";
+    if (!PROFILE_KEYS.includes(state.profile)) state.profile = "dengeli";
     if (!["1", "2", "3", "4", "5"].includes(String(state.room))) state.room = "4";
     return state;
   }

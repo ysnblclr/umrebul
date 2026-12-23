@@ -101,7 +101,7 @@ def pr_for_sha(repo: str, sha: str) -> int | None:
     return prs[0] if len(prs) == 1 else None
 
 
-def load(repo: str, number: int) -> tuple[dict, list, list, list]:
+def read_pr(repo: str, number: int) -> dict:
     owner, name = repo.split("/")
     for _ in range(6):  # GitHub çakışma durumunu ilk soruda hesaplamaya başlar
         r = gh("graphql", "-f", f"query={QUERY}", "-f", f"owner={owner}", "-f", f"name={name}", "-F", f"n={number}")["data"]["repository"]
@@ -109,6 +109,11 @@ def load(repo: str, number: int) -> tuple[dict, list, list, list]:
         if pr["mergeable"] != "UNKNOWN":
             break
         time.sleep(4)
+    return pr
+
+
+def load(repo: str, number: int) -> tuple[dict, list, list, list]:
+    pr = read_pr(repo, number)
     sha = pr["headRefOid"]
     checks = [{"name": c["name"], "app": c["app"]["slug"], "status": c["status"], "conclusion": c["conclusion"]}
               for c in paged(f"repos/{repo}/commits/{sha}/check-runs?per_page=100", "check_runs")]
@@ -127,6 +132,11 @@ def review(repo: str, number: int, merge: bool) -> bool:
     """PR'a bakar, sonucu yazar. Birleştirdiyse True."""
     pr, checks, statuses, files = load(repo, number)
     why = decide(pr, checks, statuses, files)
+    if merge and not why:
+        # Listeler okunurken eklenen etiket ya da inceleme de sayılsın; yeni commit geldiyse okunan sonuçlar onun değil
+        latest = read_pr(repo, number)
+        same = latest["headRefOid"] == pr["headRefOid"]
+        why = decide(latest, checks, statuses, files) if same else ["Karar verilirken yeni commit geldi"]
     merged = None
     if why:
         text = f"### PR {number} birleştirilmedi\n" + "\n".join(f"- {w}" for w in why)

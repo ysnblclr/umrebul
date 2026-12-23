@@ -100,8 +100,8 @@ def test_files_come_from_one_snapshot(seeded, tmp_path, monkeypatch):
     from umrebul import export
     real = export.upcoming_tours
 
-    def then_engine_writes(db, today):
-        tours = real(db, today)
+    def then_engine_writes(*args):
+        db, tours = args[0], real(*args)
         other = sqlite3.connect(db.path)
         other.execute("UPDATE tours SET active=0")
         other.commit()
@@ -112,6 +112,28 @@ def test_files_come_from_one_snapshot(seeded, tmp_path, monkeypatch):
     export_site(seeded, tmp_path / "d", today=TODAY, min_tours=1)
     assert data(tmp_path / "d", "meta")["tour_count"] == len(data(tmp_path / "d", "tours")) > 0
     assert seeded.active_tours() == []
+
+
+def test_files_use_one_moment(seeded, tmp_path, monkeypatch):
+    from datetime import datetime, timedelta
+
+    from umrebul import api, export
+    start, ticks = datetime.now(), []
+
+    class Clock(datetime):  # her sorulduğunda bir saniye ilerler
+        @classmethod
+        def now(cls, tz=None):
+            ticks.append(1)
+            return start + timedelta(seconds=len(ticks) - 1)
+
+    edge = api.upcoming_tours(seeded, TODAY)[0]["id"]  # tam sınırda: bir saniye sonra bayat sayılır
+    seen = (start - timedelta(hours=api.STALE_HOURS)).isoformat(timespec="seconds")
+    seeded.conn.execute("UPDATE tours SET last_seen=? WHERE id=?", (seen, edge))
+    monkeypatch.setattr(api, "datetime", Clock)
+    monkeypatch.setattr(export, "datetime", Clock)
+    export_site(seeded, tmp_path / "d", today=TODAY, min_tours=1)
+    tours = data(tmp_path / "d", "tours")
+    assert edge in {t["id"] for t in tours} and data(tmp_path / "d", "meta")["tour_count"] == len(tours)
 
 
 def test_folder_holding_other_files_is_not_deleted(seeded, tmp_path):
@@ -345,8 +367,12 @@ def test_qa_server_cannot_reach_real_sites(monkeypatch):
     import socket
 
     import httpx
+    from umrebul.engine import render
     monkeypatch.setattr(socket, "create_connection", socket.create_connection)  # test bitince eski hâline döner
+    monkeypatch.setattr(render, "render", render.render)
     qa_server.block_network()
+    with pytest.raises(render.RenderUnavailable, match="ağa çıkmaz"):
+        render.render(None, "http://acente.example/")
     with pytest.raises(httpx.ConnectError, match="ağa çıkmaz"):
         httpx.get("http://acente.example/")
     assert "block_network()" in (ROOT / "tools" / "qa_server.py").read_text("utf-8").split("__main__")[1]

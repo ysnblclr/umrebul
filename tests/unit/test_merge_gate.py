@@ -103,13 +103,14 @@ def test_renaming_a_protected_file_needs_a_person():
 # ------------------------------------------------------------------ gh çağrılarıyla uçtan uca
 class FakeGh:
     def __init__(self, conclusion="success"):
-        self.calls, self.conclusion, self.late_statuses = [], conclusion, []
+        self.calls, self.conclusion, self.late_statuses, self.later = [], conclusion, [], {}
 
     def __call__(self, *args):
         self.calls.append(args)
         path = next((a for a in args if a.startswith("repos/")), args[0])
         if path == "graphql":
-            p = pr()
+            seen = sum(c[0] == "graphql" for c in self.calls)
+            p = pr(**(self.later if seen > 1 else {}))
             return {"data": {"repository": {"defaultBranchRef": {"name": p.pop("defaultBranch")}, "pullRequest": p}}}
         if "/pulls?state=open" in path:
             return [[{"number": 9}, {"number": 7}]]
@@ -161,6 +162,17 @@ def test_failed_status_on_a_later_page_blocks(monkeypatch, outputs):
     assert not [c for c in fake.calls if "PUT" in c] and "dis: failure" in outputs("GITHUB_STEP_SUMMARY")
 
 
+@pytest.mark.parametrize("later,why", [
+    ({"labels": conn({"name": g.MANUAL_LABEL})}, "etiketi var"), ({"headRefOid": "yeni"}, "yeni commit"), ({"isDraft": True}, "taslak"),
+])
+def test_block_added_while_reading_stops_the_merge(monkeypatch, outputs, later, why):
+    fake = FakeGh()
+    fake.later = later
+    monkeypatch.setattr(g, "gh", fake)
+    assert g.main(["--repo", "a/b", "--pr", "7", "--merge"]) == 0
+    assert not [c for c in fake.calls if "PUT" in c] and why in outputs("GITHUB_STEP_SUMMARY")
+
+
 def test_stale_commit_is_ignored(monkeypatch, outputs):
     monkeypatch.setattr(g, "gh", FakeGh())
     assert g.main(["--repo", "a/b", "--sha", "eski", "--merge"]) == 0
@@ -184,6 +196,8 @@ def test_every_deploy_path_tests_first_and_skips_old_versions():
     assert "ci.yml" in jobs["test"] and "needs: test" in jobs["kontrol"] and "commits/HEAD" in jobs["kontrol"]
     assert "needs: kontrol" in jobs["yayinla"] and "needs.kontrol.outputs.yayinla == 'true'" in jobs["yayinla"]
     assert [n for n, body in jobs.items() if "spacefast@" in body] == ["yayinla"]
+    for name, body in jobs.items():
+        assert ("secrets.SPACEFAST_TOKEN" in body) == bool(re.search(r"environment:(?: |\n +name: )yayin\b", body, re.M)), f"{name}: yayın anahtarı yalnızca main'e açık ortamdan gelmeli"
     send = jobs["yayinla"].split("- name: Spacefast'e gönder")[1]
     assert send.index("commits/HEAD") < send.index("spacefast@"), "gönderimden hemen önce sürüm yeniden denetlenmeli"
     assert "docker/seed/umrebul.sqlite3" in jobs["yayinla"], "önbellek yoksa başlangıç verisiyle başlanmalı"
@@ -224,7 +238,8 @@ def test_workflow_hygiene(wf):
 @pytest.mark.parametrize("data,code,word", [
     ({"status": "ready", "counts": {"confirmed": {"critical": 0, "high": 0}, "needsValidation": 2}}, 0, "bulgu yok"),
     ({"status": "ready", "counts": {"confirmed": {"high": 1}, "sourceConfirmed": {"critical": 2}}}, 1, "2 kritik, 1 yüksek"),
-    ({"status": "off", "counts": {}}, 0, "kapalı"), ({"status": "failed", "counts": {"confirmed": {"high": 1}}}, 1, "1 yüksek"),
+    ({"status": "off", "counts": {}}, 0, "kapalı"), ({"status": "running", "counts": {}}, 0, "::warning"),
+    ({"status": "execution_checkout_too_large", "counts": {}}, 0, "::warning"), ({"status": "yeni_durum", "counts": {}}, 0, "yeni_durum"), ({}, 0, "::warning"), ({"status": "failed", "counts": {"confirmed": {"high": 1}}}, 1, "1 yüksek"),
 ])
 def test_ironbee_security_report(data, code, word):
     got, text = ironbee_security.report(json.loads(json.dumps(data)))

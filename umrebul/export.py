@@ -11,7 +11,7 @@ import asyncio
 import json
 import re
 import shutil
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import httpx
@@ -51,8 +51,8 @@ def is_own_output(folder: Path) -> bool:
             and index.is_file() and 'data-kaynak="statik"' in index.read_text("utf-8", errors="ignore"))
 
 
-async def _api_json(db: DB, today: date | None) -> dict[str, object]:
-    transport = httpx.ASGITransport(app=create_app(db, today=today, scheduler=False))
+async def _api_json(db: DB, today: date, as_of: datetime) -> dict[str, object]:
+    transport = httpx.ASGITransport(app=create_app(db, today=today, as_of=as_of, scheduler=False))
     async with httpx.AsyncClient(transport=transport, base_url="http://yerel") as c:
         out = {}
         for name in ENDPOINTS:
@@ -63,12 +63,14 @@ async def _api_json(db: DB, today: date | None) -> dict[str, object]:
 
 
 def export_site(db: DB, out: Path, *, today: date | None = None, min_tours: int = MIN_TOURS) -> dict:
+    as_of = datetime.now()  # bütün dosyalar aynı ana göre süzülsün
+    today = today or as_of.date()
     db.conn.commit()
     db.conn.execute("BEGIN")  # turlar ve filtre seçenekleri aynı andaki veriden gelsin (motor bu sırada yazıyor olabilir)
     try:
         drops = db.price_drops()
-        tours = upcoming_tours(db, today or date.today())
-        data = asyncio.run(_api_json(db, today))
+        tours = upcoming_tours(db, today, as_of)
+        data = asyncio.run(_api_json(db, today, as_of))
     finally:
         db.conn.rollback()
     for t in tours:
