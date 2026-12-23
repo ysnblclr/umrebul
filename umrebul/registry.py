@@ -8,6 +8,7 @@ PDF metni sütunları karışık çıkardığı için satırlar "en iyi çaba" i
 """
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 
@@ -89,3 +90,51 @@ def verify(fulltext: str, name: str, tursab_no: str | None) -> tuple[bool, str |
         if phrase in hay or (" " + " ".join(keys) + " ") in hay and len(keys[0]) >= 4:
             return True, "Diyanet 2026-2027 yetkili acente listesinde (isim eşleşmesi)"
     return False, "Diyanet 2026-2027 yetkili acente listesinde bulunamadı"
+
+
+def strip_personal(db, sources: list[dict]) -> None:
+    """Listenin ham metnini (yetkili adları, telefonları) ve turların ham sayfa alıntılarını veritabanından siler.
+
+    Yerine yalnızca taradığımız yetkili acenteler "sıra belge-no ACENTE ADI" biçiminde kalır; verify() aynı sonucu verir.
+    Sonraki tarama tam listeyi yeniden indirir. Veritabanı bu bilgisayarın dışına çıkmadan önce, motor durmuşken çağrılır.
+    Tarama sürüyorsa ya da silinenlerin dosyadan gerçekten çıktığı doğrulanamazsa RuntimeError verir.
+    """
+    from .db import RUNNING
+
+    def crawling() -> bool:
+        return db.conn.execute("SELECT 1 FROM crawl_runs WHERE status=? LIMIT 1", (RUNNING,)).fetchone() is not None
+
+    db.recover_interrupted()
+    with db.lock:
+        c = db.conn
+        c.commit()
+        c.execute("BEGIN IMMEDIATE")  # okuma ve yazma tek işlemde: ayrı süreçteki motor araya giremez
+        try:
+            if crawling():
+                raise RuntimeError("Tarama sürüyor; kişisel veriler yeniden yazılabilir. Motoru durdurup yeniden deneyin.")
+            full, kept = db.registry_text(), []
+            for s in sources:
+                found, note = verify(full, s["name"], s.get("tursab_no"))
+                if found:
+                    # verify() isimde "ANAHTAR KELİMELER TURIZM" arar; kısa adlar (Nil Tur) ancak bu biçimde yeniden eşleşir
+                    words = " ".join(_key_tokens(s["name"])).upper()
+                    no = s["tursab_no"] if "belge" in note else "0000"
+                    kept.append(f"{len(kept) + 1} {no} {words + ' TURIZM' if words else s['name'].upper()}")
+            text = " ".join(kept)
+            c.execute("INSERT OR REPLACE INTO meta VALUES ('registry_text',?)", (json.dumps(text, ensure_ascii=False),))
+            c.execute("DELETE FROM agencies")
+            c.execute("DELETE FROM meta WHERE key='registry_updated'")
+            for tid, data in c.execute("SELECT id, data FROM tours").fetchall():
+                tour = json.loads(data)
+                if tour.pop("raw_snippet", None) is not None:
+                    c.execute("UPDATE tours SET data=? WHERE id=?", (json.dumps(tour, ensure_ascii=False), tid))
+            c.commit()
+        except BaseException:
+            c.rollback()
+            raise
+        c.execute("VACUUM")  # silinen satırlar boş sayfalarda okunabilir kalmasın
+        # Başka bir bağlantı eski sürümü okuyorsa SQLite hata vermez, yalnızca "meşgul" der ve eski sayfalar dosyada kalır
+        if c.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]:
+            raise RuntimeError("Veritabanını başka bir program okuyor; silinen veriler dosyada duruyor olabilir. O programı kapatıp yeniden deneyin.")
+        if db.registry_text() != text or db.agencies() or crawling():
+            raise RuntimeError("Temizlik sürerken başka bir program veritabanına yazdı. Motoru durdurup yeniden deneyin.")

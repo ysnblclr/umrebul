@@ -1,0 +1,66 @@
+name: IronBee QA
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: ironbee-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa:
+    name: IronBee QA
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: IronBee anahtarı tanımlı mı
+        env:
+          ANAHTAR: ${{ secrets.IRONBEE_API_KEY }}
+        run: |
+          if [ -z "$ANAHTAR" ]; then
+            echo "::error title=IronBee kurulmamış::IRONBEE_API_KEY tanımlı değil. Adımlar: docs/CI.md. QA çalışmadan PR birleştirilmez."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Eylem, hesap anahtarını uygulamayı başlatan komutun ortamına da koyar. PR'daki kod ve bağımlılıkları henüz incelenmediği
+      # için konteynerde çalışır: ortam değişkenleri, runner'ın dosyaları ve Docker oraya geçmez, depo salt okunur bağlanır.
+      - name: Uygulamanın konteyneri
+        run: |
+          docker create --name umrebul-qa -p 127.0.0.1:8840:8840 -v "$GITHUB_WORKSPACE:/app:ro" -w /app \
+            --cap-drop ALL --security-opt no-new-privileges \
+            -e TZ=Europe/Istanbul -e PYTHONDONTWRITEBYTECODE=1 -e UMREBUL_DATA=/tmp/veri -e UMREBUL_LOCAL_NETS=172.16.0.0/12 \
+            python:3.12-slim sh -c "pip install -q --root-user-action=ignore -r requirements.txt && exec python tools/qa_server.py --host 0.0.0.0 --port 8840"
+      - uses: ironbee-ai/ironbee-action@425cb78d537f09e720b779e8a5f6ada04de58be8 # v1.9.0
+        with:
+          ironbee_api_key: ${{ secrets.IRONBEE_API_KEY }}
+          verification_mode: platform
+          verification_type: web
+          # Yalnızca raporlar. Düzeltme commit'i yeni bir sürüm olur ve öbür kontrolleri geçersiz kılardı.
+          verification_apply_fix: "false"
+          # Tırnaksız tek komut: eylem bunu kendi betiklerinin içine de yapıştırıyor. Konteyneri yukarıdaki adım hazırladı.
+          app_start_command: docker start -a umrebul-qa
+          app_wait_seconds: "180"
+          app_port: "8840"
+          verification_context: |
+            UmreBul, umre turlarını karşılaştıran Türkçe bir sitedir. Giriş yapmak gerekmez. Veri sabit bir örnektir.
+            Aynı arayüz iki sürümle çalışır:
+              /        sunuculu sürüm (API: /api/search, /api/meta, /api/agencies, /api/sources)
+              /yayin/  sunucusuz sürüm: ziyaretçilerin gördüğü site. Arama tarayıcıda, data/*.json üzerinde yapılır.
+              /admin   yönetim paneli
+            Sunucu dışarıya kapalıdır: yönetim panelinden başlatılan tarama ve önizleme bağlantı hatasıyla biter, bu beklenen davranıştır.
+            Dış bağlantılar (acente sayfaları) test kapsamı dışındadır.
+          verification_prompt: |
+            Değişen ekranları doğrula. Arayüz ya da arama değiştiyse iki sürümde de şunları dene ve sonuçların aynı olduğunu
+            kontrol et: ay ve süre seçimi, fiyat ve mesafe filtresi, sıralama, sıralama profili, oda tipi, karşılaştırma,
+            "En büyük 20" ve "Kaynaklar" pencereleri, sayfayı filtreli adresle yeniden açma. Telefon genişliğinde de bak.
+            Konsol hatası, taşan metin ve klavyeyle erişilemeyen denetimleri hata say.

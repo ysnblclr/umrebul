@@ -4,7 +4,7 @@
   Renk, boşluk, yazı ve köşe değerleri yalnızca tokens.css'teki jetonlardan gelir (kaynak: tokens.json).
 */
 @layer reset, tokens, base, layout, components, utilities;
-@import url("tokens.css?v=5") layer(tokens);
+@import url("tokens.css?v=6") layer(tokens);
 
 /* ------------------------------------------------------------------ reset */
 @layer reset {

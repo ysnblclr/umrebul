@@ -94,3 +94,22 @@ test("sparkPoints: uç noktalar ve boş veri", () => {
   const pts = UB.sparkPoints([0, 10], 80, 20).split(" ");
   assert.deepEqual(pts, ["0.0,19.0", "80.0,1.0"]);
 });
+
+test("staleDays: bir günlük veri olağan, iki günden eskisi uyarılır", () => {
+  const now = new Date("2026-12-23T10:00:00+03:00").getTime();
+  assert.equal(UB.staleDays("2026-12-22T06:20:00", now), 0);
+  assert.equal(UB.staleDays("2026-12-21T09:00:00", now), 2);
+  assert.equal(UB.staleDays("2026-12-13T09:00:00", now), 10);
+});
+
+test("stamp: saat dilimi yazılmamış zaman Türkiye saatidir, yazılmışsa ona uyulur", () => {
+  assert.equal(UB.stamp("2026-12-21T06:20:00").toISOString(), "2026-12-21T03:20:00.000Z");
+  assert.equal(UB.stamp("2026-12-21T06:20:00+03:00").toISOString(), "2026-12-21T03:20:00.000Z");
+  assert.equal(UB.stamp("2026-12-21T06:20:00Z").toISOString(), "2026-12-21T06:20:00.000Z");
+  assert.equal(UB.staleDays("2026-12-21T06:20:00", Date.parse("2026-12-23T05:00:00Z")), 2);
+});
+
+test("adresteki bilinmeyen profil varsayılana döner, bilinenlerin hepsi korunur", () => {
+  for (const bad of ["yok", "constructor"]) assert.equal(UB.paramsToState(`profile=${bad}`).profile, "dengeli");
+  for (const p of Object.keys(require("../../web/arama.js").PROFILES)) assert.equal(UB.paramsToState(`profile=${p}`).profile, p);
+});

@@ -29,12 +29,7 @@ const PROFILES = [
   ["konfor", "Konfor öncelikli", "Otel kalitesi ve mesafe öne çıkar"],
   ["yasli", "Yaşlı veya engelli dostu", "Harem'e yakınlık ve aktarmasız uçuş öne çıkar"],
 ];
-const WEIGHTS = {
-  dengeli: { fiyat: 30, mekke: 20, medine: 8, yildiz: 10, ucus: 10, hizmet: 10, guven: 12 },
-  butce: { fiyat: 55, mekke: 10, medine: 5, yildiz: 5, ucus: 5, hizmet: 10, guven: 10 },
-  konfor: { fiyat: 10, mekke: 25, medine: 10, yildiz: 25, ucus: 10, hizmet: 10, guven: 10 },
-  yasli: { fiyat: 15, mekke: 35, medine: 15, yildiz: 5, ucus: 15, hizmet: 10, guven: 5 },
-};
+const WEIGHTS = window.UB_ARAMA.PROFILES;
 const SCORE_LABELS = { fiyat: "Fiyat", mekke: "Mekke mesafesi", medine: "Medine mesafesi", yildiz: "Otel yıldızı", ucus: "Uçuş", hizmet: "Dahil hizmetler", guven: "Güven" };
 const FEATURE_LABELS = {
   vize: "vize", ucak: "uçak bileti", transfer: "transfer", rehber: "rehber", ziyaret: "ziyaretler", sigorta: "sigorta",
@@ -54,12 +49,14 @@ let items = [];
 let total = 0;
 
 /* ================================================================ başlangıç */
+// Yükleme hatasında bind() çalışmadığı için bu düğme ayrıca bağlanır
+document.addEventListener("click", (e) => { if (e.target.closest("[data-retry]")) location.reload(); });
 init();
 
 async function init() {
   readUrl();
   try {
-    meta = await (await fetch("/api/meta")).json();
+    meta = await window.UB_VERI.get("meta");
   } catch {
     showError();
     return;
@@ -110,7 +107,9 @@ function choice({ name, type, value, label, sub, checked, disabled = false, attr
 function renderStatus() {
   const r = meta.rates;
   const parts = [`${meta.tour_count} güncel tur, ${meta.agencies.length} kaynak.`];
-  if (meta.last_crawl) parts.push(`Son tarama: ${fmtStamp.format(new Date(meta.last_crawl))}.`);
+  if (meta.last_crawl) parts.push(`Son tarama: ${fmtStamp.format(window.UB.stamp(meta.last_crawl))}.`);
+  const old = meta.last_crawl ? window.UB.staleDays(meta.last_crawl) : 0;
+  if (old) parts.push(`Fiyatlar ${old} gündür yenilenmedi; karar vermeden acentenin sitesinden doğrulayın.`);
   if (r) parts.push(`Kur: 1 USD = ${r.rates.USD.toLocaleString("tr-TR", { maximumFractionDigits: 2 })} TL (${r.source}).`);
   $("#dataStatus").textContent = parts.join(" ");
 }
@@ -325,7 +324,7 @@ async function search({ announce: doAnnounce = true, prefix = "" } = {}) {
   if (!items.length) list.innerHTML = `<li class="state-box"><p>Turlar yükleniyor.</p></li>`;
   let data;
   try {
-    data = await (await fetch("/api/search?" + p.toString())).json();
+    data = await window.UB_VERI.search(p);
   } catch {
     if (id === reqId) showError();
     return;
@@ -359,9 +358,12 @@ function announce(msg) {
 
 function showError() {
   $("#tourList").removeAttribute("aria-busy");
-  $("#tourList").innerHTML = `<li class="state-box" role="alert"><h3>Sunucuya ulaşılamadı</h3>
-    <p>Arama sunucusu yanıt vermiyor. Sunucunun çalıştığından emin olup tekrar deneyin.</p>
-    <div class="state-box__actions"><button type="button" class="btn btn--primary" onclick="location.reload()">Tekrar dene</button></div></li>`;
+  const [title, text] = window.UB_VERI.statik
+    ? ["Turlar yüklenemedi", "Tur verisi indirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin."]
+    : ["Sunucuya ulaşılamadı", "Arama sunucusu yanıt vermiyor. Sunucunun çalıştığından emin olup tekrar deneyin."];
+  $("#tourList").innerHTML = `<li class="state-box" role="alert"><h3>${title}</h3>
+    <p>${text}</p>
+    <div class="state-box__actions"><button type="button" class="btn btn--primary" data-retry>Tekrar dene</button></div></li>`;
   $("#dataStatus").textContent = "Veriler yüklenemedi.";
 }
 
@@ -622,7 +624,7 @@ function openCompare(opener) {
 async function openSources(opener) {
   openModal("Taranan kaynaklar", `<p>Yükleniyor.</p>`, opener);
   let rows = [];
-  try { rows = await (await fetch("/api/sources")).json(); } catch { $("#dialogBody").innerHTML = "<p>Kaynak durumu alınamadı.</p>"; return; }
+  try { rows = await window.UB_VERI.get("sources"); } catch { $("#dialogBody").innerHTML = "<p>Kaynak durumu alınamadı.</p>"; return; }
   const reg = meta?.registry;
   const statusText = { ok: "Çalışıyor", "kısmi": "Kısmen çalışıyor", engellendi: "Engellendi", "tur bulunamadı": "Tur bulunamadı" };
   $("#dialogBody").innerHTML = `
@@ -636,9 +638,9 @@ async function openSources(opener) {
         return `<tr><th scope="row">${esc(s.name)}<br><a href="${esc(safeUrl(s.base_url))}" target="_blank" rel="noopener nofollow">${esc(hostOf(s.base_url))}<span class="sr-only"> (yeni sekmede açılır)</span></a>${s.note ? `<br><span class="muted">${esc(s.note)}</span>` : ""}</th>
           <td><span class="status ${ok ? "status--ok" : "status--warn"}">${icon(ok ? "check" : "alert", "icon--sm")}${esc(statusText[st.status] || "Taranmadı")}</span>${st.message ? `<br><span class="muted">${esc(st.message.split(";")[0].slice(0, 140))}</span>` : ""}</td>
           <td class="num">${st.tour_count ?? 0}</td>
-          <td>${st.last_run ? esc(fmtStamp.format(new Date(st.last_run))) : "Yok"}</td></tr>`;
+          <td>${st.last_run ? esc(fmtStamp.format(window.UB.stamp(st.last_run))) : "Yok"}</td></tr>`;
       }).join("")}</tbody></table></div>
-    <p class="muted">Yeni acente eklemek için komut satırında: <code>python -m umrebul.crawl --add https://acente.com</code></p>`;
+    ${window.UB_VERI.statik ? "" : `<p class="muted">Yeni acente eklemek için komut satırında: <code>python -m umrebul.crawl --add https://acente.com</code></p>`}`;
   $("#dialogTitle").focus();
 }
 
@@ -663,7 +665,7 @@ function openMethod(opener) {
 async function openAgencies(opener) {
   openModal("En büyük 20 umre acentesi", "<p>Yükleniyor.</p>", opener);
   let data;
-  try { data = await (await fetch("/api/agencies")).json(); } catch { $("#dialogBody").innerHTML = "<p>Acente listesi alınamadı.</p>"; return; }
+  try { data = await window.UB_VERI.get("agencies"); } catch { $("#dialogBody").innerHTML = "<p>Acente listesi alınamadı.</p>"; return; }
   const top = data.items.filter((a) => a.size_rank);
   const others = data.items.filter((a) => !a.size_rank);
   const row = (a) => {

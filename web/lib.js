@@ -8,6 +8,7 @@
   "use strict";
 
   const MAX_RADIOS = 6; // 6 ve daha az seçenek: radyo düğmesi; fazlası: açılır liste
+  const PROFILE_KEYS = ["dengeli", "butce", "konfor", "yasli"];
   const SORT_KEYS = ["onerilen", "fiyat", "gecelik", "mesafe", "tarih", "kisa"];
   const PALETTES = ["brand", "sky", "violet", "rose", "sun", "lime", "accent"];
   const TAG_PAL = {
@@ -22,6 +23,13 @@
   const capTr = (s) => (s ? s.charAt(0).toLocaleUpperCase("tr-TR") + s.slice(1) : s);
   const fmtDist = (m) => (m >= 1000 ? `${(m / 1000).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} km` : `${Math.round(m)} m`);
   const pct = (v) => (v == null ? "?" : `%${v}`);
+  /** Sunucunun yazdığı an. Saat dilimi yazılmamışsa Türkiye saatidir; ziyaretçinin dilimine göre yorumlanmaz. */
+  const stamp = (s) => new Date(/(?:Z|[+-]\d\d:?\d\d)$/.test(s) ? s : s + "+03:00");
+  /** Son taramanın üzerinden kaç tam gün geçti; 2 günden azsa 0 (her sabah tarandığı için bir gün olağan). */
+  function staleDays(lastCrawl, now = Date.now()) {
+    const days = Math.floor((now - stamp(lastCrawl).getTime()) / 864e5);
+    return days >= 2 ? days : 0;
+  }
   const choiceKind = (n) => (n <= MAX_RADIOS ? "radio" : "select");
 
   function palOf(key) {
@@ -67,7 +75,7 @@
     return p;
   }
 
-  /** Adres çubuğundaki sorgudan durum (bilinmeyen sıralama varsayılana döner). */
+  /** Adres çubuğundaki sorgudan durum (bilinmeyen sıralama ve profil varsayılana döner). */
   function paramsToState(query, state = emptyState()) {
     const q = query instanceof URLSearchParams ? query : new URLSearchParams(query);
     for (const k of ["room", "sort", "profile", "city", "month", ...SCALAR_KEYS]) if (q.get(k)) state[k] = q.get(k);
@@ -79,6 +87,7 @@
     q.getAll("tag").forEach((t) => state.tags.add(t));
     q.getAll("agency").forEach((a) => state.agencies.add(a));
     if (!SORT_KEYS.includes(state.sort)) state.sort = "onerilen";
+    if (!PROFILE_KEYS.includes(state.profile)) state.profile = "dengeli";
     if (!["1", "2", "3", "4", "5"].includes(String(state.room))) state.room = "4";
     return state;
   }
@@ -99,7 +108,7 @@
   }
 
   return {
-    MAX_RADIOS, SORT_KEYS, PALETTES, TAG_PAL, esc, safeUrl, toDate, capTr, fmtDist, pct, choiceKind, palOf, initials,
+    MAX_RADIOS, SORT_KEYS, PALETTES, TAG_PAL, esc, safeUrl, toDate, capTr, fmtDist, pct, stamp, staleDays, choiceKind, palOf, initials,
     scoreLevel, repLevel, emptyState, stateToParams, paramsToState, sparkPoints, fmtDuration,
   };
 });

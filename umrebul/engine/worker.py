@@ -17,12 +17,13 @@ from .scheduler import due_sources
 log = logging.getLogger(__name__)
 
 
-def tick(db, *, workers: int = 4, now: datetime | None = None, ctx_kwargs: dict | None = None) -> dict | None:
-    """Bir zamanlayıcı adımı: zamanı gelen kaynak varsa tarar. Taranacak yoksa None döner."""
+def tick(db, *, workers: int = 4, now: datetime | None = None, ctx_kwargs: dict | None = None,
+         only: list[str] | None = None) -> dict | None:
+    """Bir zamanlayıcı adımı: zamanı gelen kaynak varsa tarar (`only`: yalnızca bu kimlikler). Taranacak yoksa None döner."""
     recovered = db.recover_interrupted(now=now)
     if recovered:
         log.info("yarıda kalmış çalıştırma kapatıldı: %s (kaynakları yeniden taranacak)", ", ".join(map(str, recovered)))
-    due = due_sources(load_sources(), db, now)
+    due = [s for s in due_sources(load_sources(), db, now) if not only or s.id in only]
     if not due:
         return None
     log.info("zamanı gelen %d kaynak: %s", len(due), ", ".join(s.id for s in due))

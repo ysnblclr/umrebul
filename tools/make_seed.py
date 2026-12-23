@@ -18,15 +18,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from umrebul.db import DB  # noqa: E402
-from umrebul.registry import verify  # noqa: E402
+from umrebul.registry import strip_personal  # noqa: E402
 
 HISTORY = ("crawl_runs", "crawl_tasks", "fetch_log", "quality_issues", "alerts", "source_state")
-
-
-def reduced_registry(fulltext: str, sources: list[dict]) -> str:
-    """verify() için yeterli en küçük metin: "sıra belge-no ACENTE ADI"."""
-    ok = [s for s in sources if verify(fulltext, s["name"], s.get("tursab_no"))[0]]
-    return " ".join(f"{i} {s.get('tursab_no') or '0000'} {s['name'].upper()}" for i, s in enumerate(ok, 1))
 
 
 def make_seed(source: Path, target: Path, sources: list[dict]) -> dict:
@@ -40,20 +34,13 @@ def make_seed(source: Path, target: Path, sources: list[dict]) -> dict:
     dst.close()
 
     db = DB(target)  # şemayı güncel sürüme taşır
-    text = reduced_registry(db.registry_text(), sources)
     c = db.conn
-    c.execute("DELETE FROM agencies")
     for table in HISTORY:
         c.execute(f"DELETE FROM {table}")
     c.execute("DELETE FROM tours WHERE active=0")
     c.execute("DELETE FROM price_history WHERE tour_id NOT IN (SELECT id FROM tours)")
-    for tid, data in c.execute("SELECT id, data FROM tours").fetchall():
-        d = json.loads(data)
-        d.pop("raw_snippet", None)
-        c.execute("UPDATE tours SET data=? WHERE id=?", (json.dumps(d, ensure_ascii=False), tid))
-    c.execute("DELETE FROM meta WHERE key='registry_updated'")  # ilk tarama tam listeyi yeniden indirsin
     c.commit()
-    db.set_meta("registry_text", text)
+    strip_personal(db, sources)
     stats = {"tours": c.execute("SELECT count(*) FROM tours").fetchone()[0], "schema": db.version}
     db.close()
 

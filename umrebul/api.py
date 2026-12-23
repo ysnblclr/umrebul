@@ -26,6 +26,7 @@ from .db import DB
 from .registry import verify
 from .scoring import PROFILES, price_for, score_all
 from .sources import raw_sources
+from .textutil import fold
 
 STALE_HOURS = 72   # bu kadar süredir hiçbir taramada görülmeyen tur gösterilmez
 LOOPBACK = ("127.0.0.1", "::1", "localhost")
@@ -71,8 +72,33 @@ def _size_signals() -> dict[str, dict]:
     return {f["name"]: f for f in json.loads(p.read_text("utf-8"))["firms"]}
 
 
+def search_text(t: dict) -> str:
+    """Serbest metin aramasının (q) baktığı alanlar; Türkçe harf farkı yok sayılır (web/arama.js searchText ile aynı)."""
+    hotels = [(t.get(k) or {}).get("name") for k in ("mecca_hotel", "medina_hotel")]
+    parts = [t.get("title"), t.get("agency"), t.get("departure_city"), t.get("airline"), *hotels, *(t.get("tags") or []), *(t.get("features") or [])]
+    return fold(" ".join(p for p in parts if p))
+
+
+def upcoming_tours(d: DB, today: date, as_of: datetime | None = None) -> list[dict]:
+    """Gösterilecek turlar: kaynağı etkin, kalkışı geçmemiş ve son STALE_HOURS içinde sitede görülmüş olanlar."""
+    reps = d.reputations()
+    srcs = {s["id"]: s for s in raw_sources() if s.get("enabled", True)}
+    cutoff = ((as_of or datetime.now()) - timedelta(hours=STALE_HOURS)).isoformat(timespec="seconds")
+    today_s = today.isoformat()
+    out = []
+    for t in d.active_tours():
+        if t["source_id"] not in srcs or (t.get("start_date") and t["start_date"] < today_s):
+            continue
+        if t.get("last_seen") and t["last_seen"] < cutoff:
+            continue
+        t["reputation"] = reps.get(t["source_id"])
+        t["size_rank"] = srcs[t["source_id"]].get("size_rank")
+        out.append(t)
+    return out
+
+
 def create_app(db: DB | None = None, *, admin_token: str | None = None, scheduler: bool | None = None,
-               today: date | None = None, local_nets: str | None = None) -> FastAPI:
+               today: date | None = None, as_of: datetime | None = None, local_nets: str | None = None) -> FastAPI:
     admin_token = admin_token if admin_token is not None else os.environ.get("UMREBUL_ADMIN_TOKEN", "")
     nets = parse_nets(local_nets if local_nets is not None else os.environ.get("UMREBUL_LOCAL_NETS", ""))
     run_scheduler = scheduler if scheduler is not None else os.environ.get("UMREBUL_SCHEDULER") == "1"
@@ -107,24 +133,6 @@ def create_app(db: DB | None = None, *, admin_token: str | None = None, schedule
             response.headers["Cache-Control"] = "no-cache"
         return response
 
-    # ------------------------------------------------------------ ortak yardımcılar
-    def upcoming_tours(d: DB) -> list[dict]:
-        reps = d.reputations()
-        srcs = {s["id"]: s for s in raw_sources() if s.get("enabled", True)}
-        cutoff = (datetime.now() - timedelta(hours=STALE_HOURS)).isoformat(timespec="seconds")
-        today_s = current_day().isoformat()
-        out = []
-        for t in d.active_tours():
-            if t["source_id"] not in srcs or (t.get("start_date") and t["start_date"] < today_s):
-                continue
-            if t.get("last_seen") and t["last_seen"] < cutoff:
-                continue
-            s = srcs[t["source_id"]]
-            t["reputation"] = reps.get(t["source_id"])
-            t["size_rank"] = s.get("size_rank")
-            out.append(t)
-        return out
-
     # ------------------------------------------------------------ genel API
     public = APIRouter(tags=["genel"])
 
@@ -145,7 +153,7 @@ def create_app(db: DB | None = None, *, admin_token: str | None = None, schedule
         if profile not in PROFILES:
             raise HTTPException(422, f"Geçersiz profil: {profile}")
         out = []
-        for t in upcoming_tours(d):
+        for t in upcoming_tours(d, current_day(), as_of):
             p, exact = price_for(t, room)
             t["_price"], t["room_exact"] = p, exact
             sd, mh = t.get("start_date"), t.get("mecca_hotel") or {}
@@ -168,7 +176,7 @@ def create_app(db: DB | None = None, *, admin_token: str | None = None, schedule
                 not verified_only or t.get("license_verified"),
                 not top20 or (t.get("size_rank") or 99) <= 20,
                 min_rep is None or ((t.get("reputation") or {}).get("rating") or 0) >= min_rep,
-                not q or q.lower() in json.dumps(t, ensure_ascii=False).lower(),
+                not q or fold(q) in search_text(t),
             )
             if all(checks):
                 out.append(t)
@@ -192,7 +200,7 @@ def create_app(db: DB | None = None, *, admin_token: str | None = None, schedule
 
     @public.get("/meta", summary="Filtre seçenekleri ve veri durumu")
     def meta(d: DB = Depends(get_db)):
-        tours = upcoming_tours(d)
+        tours = upcoming_tours(d, current_day(), as_of)
         counts: dict[str, int] = {}
         for t in tours:
             counts[t["source_id"]] = counts.get(t["source_id"], 0) + 1
@@ -217,7 +225,7 @@ def create_app(db: DB | None = None, *, admin_token: str | None = None, schedule
     def agencies(d: DB = Depends(get_db)):
         reps, st, sig, reg = d.reputations(), d.statuses(), _size_signals(), d.registry_text()
         counts: dict[str, int] = {}
-        for t in upcoming_tours(d):
+        for t in upcoming_tours(d, current_day(), as_of):
             counts[t["source_id"]] = counts.get(t["source_id"], 0) + 1
         rows = []
         for s in raw_sources():

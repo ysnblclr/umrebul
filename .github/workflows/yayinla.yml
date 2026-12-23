@@ -1,0 +1,124 @@
+name: Yayınla
+
+# Turları tarar, statik siteyi üretir ve Spacefast'e gönderir: birleştirmeden sonra ve her sabah (fiyatlar güncellensin diye).
+# Hangi yoldan başlarsa başlasın önce o sürümü sınar; testi geçmeyen ya da main'in son sürümü olmayan kod yayınlanmaz.
+on:
+  push: # elle birleştirme (kapının birleştirmesi push olayı üretmez, o yol workflow_call ile gelir)
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *" # 06:17 Türkiye
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ""
+    secrets:
+      SPACEFAST_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Yayınlanacak sürüm
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ inputs.ref }}
+
+  kontrol:
+    name: Yayın koşulları
+    needs: test
+    environment:
+      name: yayin
+      deployment: false # yalnızca anahtarın varlığına bakar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      yayinla: ${{ steps.surum.outputs.guncel }}
+    steps:
+      - name: Spacefast ayarlı mı
+        id: ayar
+        env:
+          TOKEN: ${{ secrets.SPACEFAST_TOKEN }}
+          SPACE: ${{ vars.SPACEFAST_SPACE }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$SPACE" ]; then echo "hazir=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          mesaj="SPACEFAST_TOKEN (secret) ve SPACEFAST_SPACE (variable) tanımlı değil. Adımlar: docs/CI.md"
+          # Kurulum bitene kadar her sabah hata e-postası gelmesin; birleştirme sonrasında ise açıkça hata olsun
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then echo "::warning title=Yayın atlandı::$mesaj"; exit 0; fi
+          echo "::error title=Spacefast kurulmamış::$mesaj"; exit 1
+      # Testi geç biten eski bir sürüm, bu sırada yayınlanmış yenisinin üzerine yazmasın
+      - name: Main'in son sürümü mü
+        id: surum
+        if: steps.ayar.outputs.hazir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SURUM: ${{ inputs.ref || github.sha }}
+        run: |
+          son=$(gh api "repos/$GITHUB_REPOSITORY/commits/HEAD" --jq .sha)
+          if [ "$SURUM" = "$son" ]; then echo "guncel=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "::notice title=Yayın atlandı::$SURUM main'in son sürümü değil ($son); yenisini kendi çalıştırması yayınlar."
+
+  yayinla:
+    name: Tara ve yayınla
+    needs: kontrol
+    environment: yayin # anahtar bu ortamda; ortamı yalnızca main kullanabilir
+    if: needs.kontrol.outputs.yayinla == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    concurrency:
+      group: yayinla
+      queue: max # yeniden çalıştırılan eski bir iş, sırada bekleyen yeni yayını iptal etmesin
+    env:
+      TZ: Europe/Istanbul
+      UMREBUL_DATA: ${{ github.workspace }}/data
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Veritabanı çalıştırmalar arasında önbellekte taşınır: fiyat geçmişi korunur, yalnızca zamanı gelen siteler taranır
+      # Herkese açık depoda dış PR'lar bu önbelleği okuyabilir: yalnızca veritabanı girer; kişisel veriler ve ham sayfa alıntıları önce silinir
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data/umrebul.sqlite3
+          key: veri-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: veri-
+      - name: Turları tara
+        run: |
+          pip install -q -r requirements.txt
+          if [ ! -f data/umrebul.sqlite3 ]; then
+            echo "::warning title=Önbellek yok::Fiyat geçmişi depodaki başlangıç verisinden yeniden başlıyor."
+            mkdir -p data && cp docker/seed/umrebul.sqlite3 data/
+          fi
+          python -m umrebul.cli crawl --due --workers 6 \
+            || echo "::warning title=Tarama sorunlu::Yayında son başarılı taramanın verisi kullanılacak; veri çok eskiyse sonraki adım durur."
+          python -m umrebul.cli registry --strip
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data/umrebul.sqlite3
+          key: veri-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Siteyi üret
+        run: python -m umrebul.cli export --out dist
+      - name: Spacefast'e gönder
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SURUM: ${{ inputs.ref || github.sha }}
+          SPACEFAST_TOKEN: ${{ secrets.SPACEFAST_TOKEN }}
+          SPACEFAST_SPACE: ${{ vars.SPACEFAST_SPACE }}
+        run: |
+          # Sırada beklerken ya da tarama sürerken main ilerlediyse (ya da geri alındıysa) bu sürümün izni bitmiştir
+          son=$(gh api "repos/$GITHUB_REPOSITORY/commits/HEAD" --jq .sha)
+          if [ "$SURUM" != "$son" ]; then echo "::notice title=Yayın atlandı::Tarama sürerken main değişti ($son)."; exit 0; fi
+          npx --yes spacefast@0.19.0 publish dist --prebuilt --json > receipt.json || { jq . receipt.json; exit 1; }
+          url=$(jq -er '.data.space.liveUrl' receipt.json)
+          echo "Yayında: $url ($(jq -r '.data.version.ref // "değişiklik yok"' receipt.json))" | tee -a "$GITHUB_STEP_SUMMARY"

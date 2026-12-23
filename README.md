@@ -8,6 +8,7 @@ düzenli olarak tarar; her turun fiyatını, otellerini, Harem'e mesafesini, uç
 - Platform ve tarama motoru planı: [docs/PLATFORM_PLANI.md](docs/PLATFORM_PLANI.md)
 - Acente veri beslemesi biçimi: [docs/FEED.md](docs/FEED.md)
 - Arayüz kuralları ve uygulanışı: [docs/ARAYUZ_KURALLARI.md](docs/ARAYUZ_KURALLARI.md)
+- PR, otomatik kontroller ve yayın: [docs/CI.md](docs/CI.md)
 
 ## Çalıştırma
 
@@ -51,6 +52,12 @@ Uygulama yalnızca bu bilgisayardan açılır (`127.0.0.1:8840`). Telefondan ya 
 
 Adresler: arama http://localhost:8840, yönetim http://localhost:8840/admin, API belgeleri http://localhost:8840/docs
 
+### İnternette (sunucusuz yayın)
+
+Spacefast statik site barındırır, Python sunucusu çalıştırmaz. Bu yüzden yayına arayüz ve güncel turların JSON hâli
+gider; arama, puanlama ve sıralama tarayıcıda yapılır (`web/arama.js`, sunucuyla aynı sonuç verdiği testle denetlenir).
+Yönetim paneli ve tarama motoru yayına girmez. Çıktıyı üretmek için: `python -m umrebul.cli export --out dist`
+
 ## Komut satırı
 
 ```bash
@@ -59,7 +66,8 @@ Adresler: arama http://localhost:8840, yönetim http://localhost:8840/admin, API
 
 | Komut | Ne yapar |
 |---|---|
-| `umrebul crawl [--source ID] [--workers 6] [--no-cache]` | Şimdi tarar |
+| `umrebul crawl [--source ID] [--due] [--workers 6] [--no-cache]` | Şimdi tarar; `--due` yalnızca zamanı gelenleri |
+| `umrebul export [--out dist]` | Sunucusuz yayın dosyalarını üretir |
 | `umrebul worker [--interval 60] [--workers 4]` | Sürekli tarama motoru |
 | `umrebul serve [--scheduler] [--host] [--port 8840]` | Web sunucusu; `--scheduler` ile motor da içinde çalışır |
 | `umrebul status` | Kaynak başına durum, son tarama, sonraki tarama, tur sayısı |
@@ -102,7 +110,7 @@ sorunları, uyarılar ve kaydetmeden "URL dene".
 ```
 
 ```bash
-node --test tests/js/lib.test.js
+node --test tests/js/*.test.js
 ```
 
 | Klasör | Kapsam |
@@ -111,7 +119,7 @@ node --test tests/js/lib.test.js
 | `tests/engine` | Getirici (robots, hız sınırı, 304, geri çekilme, 429, önbellek), kaynak hattı, çalıştırıcı, zamanlayıcı |
 | `tests/api` | Genel API ve yönetim API'si (yetki, Docker ağı, işlemler, önizleme) |
 | `tests/ui` | Arayüz kuralları: tasarım jetonları ve kontrast, katmanlar, etiketler, iletişim kutuları, emoji yasağı |
-| `tests/js` | Arayüz yardımcıları (Node test koşucusu) |
+| `tests/js` | Arayüz yardımcıları ve tarayıcı araması (Node test koşucusu) |
 | `tests/network` | Canlı siteler; varsayılan olarak atlanır, `pytest -m network` ile çalışır |
 | `tests/test_packaging.py` | .bat dosyaları, Dockerfile, docker-compose ve bağımlılık sabitlemeleri |
 
