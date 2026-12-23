@@ -95,13 +95,16 @@ Kapı `main`'deki dosyadan çalıştığı için onu getiren ilk PR'ı kendisi b
 Spacefast statik dosya barındırır. `yayinla.yml` hangi yoldan başlarsa başlasın (kapı, elle birleştirme, sabah, elle) aynı sırayı izler:
 
 1. Yayınlanacak sürümü `ci.yml` ile sınar. Testi geçmeyen sürüm yayınlanmaz.
-2. Sürüm hâlâ `main`'in son sürümü mü diye bakar; değilse durur. Testi geç biten eski sürüm yenisinin üzerine yazamaz.
+2. Sürüm hâlâ `main`'in son sürümü mü diye bakar; değilse durur. Göndermeden hemen önce bir kez daha bakar: eski ya da geri
+   alınmış bir sürüm yenisinin üzerine yazamaz.
 3. Zamanı gelen siteleri tarar. Veritabanı Actions önbelleğinde taşınır, fiyat geçmişi korunur. Herkese açık depoda bu önbelleği
    dış PR'lar da okuyabildiği için Diyanet listesindeki kişisel veriler ve ham sayfa alıntıları önce silinir.
+   Önbelleğin yedeği yok: GitHub silerse (7 gün kullanılmazsa) geçmiş depodaki başlangıç verisinden yeniden başlar.
 4. `umrebul export` ile siteyi üretir ve gönderir. Güncel tur sayısı 100'ün altına düşerse yayın durur, eski sürüm yerinde kalır;
    son tarama iki günden eskiyse sayfa bunu ziyaretçiye yazar.
 
 GitHub, 60 gün hiç commit gelmeyen herkese açık depolarda zamanlanmış çalıştırmaları kapatır. Sabah güncellemesi durursa
 Actions > Yayınla > Enable workflow ile yeniden açın.
 
-QA'da PR'ın kodu, IronBee anahtarını görmeyen bir konteynerde çalışır (`ironbee-qa.yml`).
+QA'da PR'ın kodu, IronBee anahtarını görmeyen bir konteynerde çalışır (`ironbee-qa.yml`). Depoya yazma yetkisi olan biri iş akışı
+dosyasını değiştirerek bu sınırı aşabilir; bu yüzden yazma yetkisini yalnızca güvendiğiniz kişilere verin.

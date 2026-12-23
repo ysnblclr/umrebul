@@ -156,6 +156,18 @@ def test_strip_leaves_no_trace_in_database_files(seeded, monkeypatch, capsys):
     assert "GİZLİ" not in raw and not PHONE.search(raw)
 
 
+def test_strip_twice_keeps_short_agency_names_verified(seeded):
+    from umrebul.registry import strip_personal, verify
+    seeded.set_meta("registry_text", "1 1234 NİL TURİZM Cep: 0500 111 22 33 AD SOYAD 2 5678 HİSAR TURİZM LTD")
+    sources = [{"name": "Nil Tur"}, {"name": "Hisar Turizm", "tursab_no": "5678"}, {"name": "Vahdet Turizm"}]
+    before = [verify(seeded.registry_text(), s["name"], s.get("tursab_no")) for s in sources]
+    assert [b[0] for b in before] == [True, True, False]
+    for _ in range(2):
+        strip_personal(seeded, sources)
+        assert [verify(seeded.registry_text(), s["name"], s.get("tursab_no")) for s in sources] == before
+    assert "SOYAD" not in seeded.registry_text()
+
+
 def test_strip_removes_raw_page_text(seeded):
     from umrebul.registry import strip_personal
     tid, data = seeded.conn.execute("SELECT id, data FROM tours").fetchone()

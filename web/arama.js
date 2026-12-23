@@ -119,7 +119,7 @@
   function searchTours(tours, params, { today = "" } = {}) {
     const q = params instanceof URLSearchParams ? params : new URLSearchParams(params);
     const num = (k) => (q.get(k) === null || q.get(k) === "" ? null : Number(q.get(k)));
-    const flag = (k) => (q.get(k) ? /^(true|1|on|yes)$/i.test(q.get(k)) : null); // parametre yoksa null: "false" ile aynı değil
+    const flag = (k) => (q.get(k) ? /^(true|1|on|yes|t|y)$/i.test(q.get(k)) : null); // parametre yoksa null: "false" ile aynı değil
     const room = num("room") ?? 4;
     const [city, month, firstCity] = [q.get("city"), q.get("month"), q.get("first_city")];
     const [minDays, maxDays, priceMax, maxDist] = [num("min_days"), num("max_days"), num("price_max"), num("max_dist")];

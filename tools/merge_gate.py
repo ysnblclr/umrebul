@@ -25,7 +25,7 @@ BAD = {"failure", "timed_out", "cancelled", "action_required", "startup_failure"
 
 QUERY = """query($owner:String!,$name:String!,$n:Int!){repository(owner:$owner,name:$name){defaultBranchRef{name}
  pullRequest(number:$n){number state isDraft isCrossRepository baseRefName headRefOid mergeable authorAssociation changedFiles
-  reviewDecision labels(first:50){nodes{name}} latestOpinionatedReviews(first:50){nodes{state author{login}}}
+  reviewDecision labels(first:100){pageInfo{hasNextPage} nodes{name}} latestOpinionatedReviews(first:100){pageInfo{hasNextPage} nodes{state author{login}}}
   reviewThreads(first:100){pageInfo{hasNextPage} nodes{isResolved}}}}}"""
 
 
@@ -64,7 +64,7 @@ def decide(pr: dict, checks: list[dict], statuses: list[dict], files: list[dict]
                 # CodeRabbit atladığı ya da kotaya takıldığı incelemeyi skipped / neutral bildirir: incelenmiş sayılmaz
                 why.append(f"{name}: {c['conclusion']}")
     for c in checks:
-        if c["name"] not in REQUIRED and c["conclusion"] in BAD:
+        if REQUIRED.get(c["name"]) != c["app"] and c["conclusion"] in BAD:
             why.append(f"{c['name']}: {c['conclusion']}")
     why += [f"{s['context']}: {s['state']}" for s in statuses if s["state"] in ("failure", "error")]
 
@@ -76,8 +76,9 @@ def decide(pr: dict, checks: list[dict], statuses: list[dict], files: list[dict]
     unresolved = sum(not t["isResolved"] for t in threads["nodes"])
     if unresolved:
         why.append(f"Çözülmemiş {unresolved} inceleme yorumu var")
-    if threads["pageInfo"]["hasNextPage"]:
-        why.append("İnceleme yorumlarının tamamı okunamadı")
+    for name, part in (("İnceleme yorumlarının", threads), ("Etiketlerin", pr["labels"]), ("İncelemelerin", pr["latestOpinionatedReviews"])):
+        if part["pageInfo"]["hasNextPage"]:
+            why.append(f"{name} tamamı okunamadı")
     return why
 
 
@@ -111,7 +112,7 @@ def load(repo: str, number: int) -> tuple[dict, list, list, list]:
     sha = pr["headRefOid"]
     checks = [{"name": c["name"], "app": c["app"]["slug"], "status": c["status"], "conclusion": c["conclusion"]}
               for c in paged(f"repos/{repo}/commits/{sha}/check-runs?per_page=100", "check_runs")]
-    statuses = gh(f"repos/{repo}/commits/{sha}/status?per_page=100")["statuses"]
+    statuses = paged(f"repos/{repo}/commits/{sha}/status?per_page=100", "statuses")
     files = paged(f"repos/{repo}/pulls/{number}/files?per_page=100", ".")
     return pr, checks, statuses, files
 

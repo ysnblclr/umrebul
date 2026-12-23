@@ -91,6 +91,10 @@ jobs:
       - name: Turları tara
         run: |
           pip install -q -r requirements.txt
+          if [ ! -f data/umrebul.sqlite3 ]; then
+            echo "::warning title=Önbellek yok::Fiyat geçmişi depodaki başlangıç verisinden yeniden başlıyor."
+            mkdir -p data && cp docker/seed/umrebul.sqlite3 data/
+          fi
           python -m umrebul.cli crawl --due --workers 6 \
             || echo "::warning title=Tarama sorunlu::Yayında son başarılı taramanın verisi kullanılacak; veri çok eskiyse sonraki adım durur."
           python -m umrebul.cli registry --strip
@@ -102,9 +106,14 @@ jobs:
         run: python -m umrebul.cli export --out dist
       - name: Spacefast'e gönder
         env:
+          GH_TOKEN: ${{ github.token }}
+          SURUM: ${{ inputs.ref || github.sha }}
           SPACEFAST_TOKEN: ${{ secrets.SPACEFAST_TOKEN }}
           SPACEFAST_SPACE: ${{ vars.SPACEFAST_SPACE }}
         run: |
+          # Sırada beklerken ya da tarama sürerken main ilerlediyse (ya da geri alındıysa) bu sürümün izni bitmiştir
+          son=$(gh api "repos/$GITHUB_REPOSITORY/commits/HEAD" --jq .sha)
+          if [ "$SURUM" != "$son" ]; then echo "::notice title=Yayın atlandı::Tarama sürerken main değişti ($son)."; exit 0; fi
           npx --yes spacefast@0.19.0 publish dist --prebuilt --json > receipt.json || { jq . receipt.json; exit 1; }
           url=$(jq -er '.data.space.liveUrl' receipt.json)
           echo "Yayında: $url ($(jq -r '.data.version.ref // "değişiklik yok"' receipt.json))" | tee -a "$GITHUB_STEP_SUMMARY"

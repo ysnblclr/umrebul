@@ -9,9 +9,12 @@ echo === Python testleri (kapsam raporuyla) ===
 set "PYRC=%errorlevel%"
 echo.
 echo === JavaScript testleri ===
-where node >nul 2>nul && (node --test "tests/js/*.test.js") || echo Node.js kurulu değil, JavaScript testleri atlandı.
+set "JSRC=0"
+where node >nul 2>nul
+if errorlevel 1 (echo Node.js kurulu değil, JavaScript testleri atlandı.) else (for %%f in (tests\js\*.test.js) do node --test "%%f" || set "JSRC=1")
 echo.
 echo Ayrıntılı kapsam raporu: data\kapsam\index.html
 echo Canlı site testleri için: .venv\Scripts\python.exe -m pytest -m network
 pause
-exit /b %PYRC%
+if not "%PYRC%"=="0" exit /b %PYRC%
+exit /b %JSRC%

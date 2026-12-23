@@ -14,10 +14,14 @@ import merge_gate as g  # noqa: E402
 WF = ROOT / ".github" / "workflows"
 
 
+def conn(*nodes, more=False):
+    return {"pageInfo": {"hasNextPage": more}, "nodes": list(nodes)}
+
+
 def pr(**kw):
     return {"number": 7, "state": "OPEN", "isDraft": False, "isCrossRepository": False, "baseRefName": "main", "defaultBranch": "main",
             "headRefOid": "abc", "mergeable": "MERGEABLE", "authorAssociation": "OWNER", "changedFiles": 1, "reviewDecision": None,
-            "labels": {"nodes": []}, "latestOpinionatedReviews": {"nodes": []},
+            "labels": conn(), "latestOpinionatedReviews": conn(),
             "reviewThreads": {"pageInfo": {"hasNextPage": False}, "nodes": [{"isResolved": True}]}, **kw}
 
 
@@ -42,12 +46,13 @@ def test_all_green_merges():
     ({"state": "MERGED"}, "açık değil"), ({"isDraft": True}, "taslak"), ({"baseRefName": "dev"}, "Hedef dal"),
     ({"isCrossRepository": True}, "depo dışından"), ({"authorAssociation": "NONE"}, "depo dışından"),
     ({"authorAssociation": "CONTRIBUTOR"}, "depo dışından"),
-    ({"labels": {"nodes": [{"name": g.MANUAL_LABEL}]}}, "etiketi"), ({"mergeable": "CONFLICTING"}, "çakışma"),
+    ({"labels": conn({"name": g.MANUAL_LABEL})}, "etiketi"), ({"mergeable": "CONFLICTING"}, "çakışma"),
     ({"mergeable": "UNKNOWN"}, "hesaplamadı"), ({"changedFiles": 2}, "okunamadı"), ({"reviewDecision": "CHANGES_REQUESTED"}, "Değişiklik istendi"),
-    ({"latestOpinionatedReviews": {"nodes": [{"state": "CHANGES_REQUESTED", "author": {"login": "coderabbitai"}}]}}, "coderabbitai"),
-    ({"latestOpinionatedReviews": {"nodes": [{"state": "CHANGES_REQUESTED", "author": None}]}}, "Değişiklik istendi"),
+    ({"latestOpinionatedReviews": conn({"state": "CHANGES_REQUESTED", "author": {"login": "coderabbitai"}})}, "coderabbitai"),
+    ({"latestOpinionatedReviews": conn({"state": "CHANGES_REQUESTED", "author": None})}, "Değişiklik istendi"),
     ({"reviewThreads": {"pageInfo": {"hasNextPage": False}, "nodes": [{"isResolved": False}]}}, "Çözülmemiş 1"),
-    ({"reviewThreads": {"pageInfo": {"hasNextPage": True}, "nodes": []}}, "tamamı okunamadı"),
+    ({"reviewThreads": {"pageInfo": {"hasNextPage": True}, "nodes": []}}, "yorumlarının tamamı okunamadı"),
+    ({"labels": conn(more=True)}, "Etiketlerin tamamı"), ({"latestOpinionatedReviews": conn(more=True)}, "İncelemelerin tamamı"),
 ])
 def test_pr_state_blocks(change, word):
     why = decide(pr(**change))
@@ -72,6 +77,9 @@ def test_running_check_waits():
 
 def test_check_from_wrong_app_does_not_count():
     assert "CodeRabbit: henüz sonuç yok" in decide(c=checks(CodeRabbit={"app": "github-actions"}))
+    # Zorunlu kontrolle aynı adı taşıyan başka bir uygulamanın hatası da sayılır
+    other = {"name": "Testler", "app": "baska", "status": "completed", "conclusion": "failure"}
+    assert decide(c=[*checks(), other]) == ["Testler: failure"]
 
 
 def test_other_failed_checks_and_statuses_block():
@@ -95,7 +103,7 @@ def test_renaming_a_protected_file_needs_a_person():
 # ------------------------------------------------------------------ gh çağrılarıyla uçtan uca
 class FakeGh:
     def __init__(self, conclusion="success"):
-        self.calls, self.conclusion = [], conclusion
+        self.calls, self.conclusion, self.late_statuses = [], conclusion, []
 
     def __call__(self, *args):
         self.calls.append(args)
@@ -112,7 +120,7 @@ class FakeGh:
             half = [{**c, "app": {"slug": c["app"]}, "conclusion": self.conclusion} for c in checks()]
             return [{"check_runs": half[:2]}, {"check_runs": half[2:]}]
         if "/status?" in path:
-            return {"statuses": []}
+            return [{"statuses": []}, {"statuses": self.late_statuses}]
         if "/files?" in path:
             return [[{"filename": "web/app.js"}]]
         if path.endswith("/merge"):
@@ -145,6 +153,14 @@ def test_main_does_not_merge(monkeypatch, outputs, args, conclusion):
     assert outputs("GITHUB_OUTPUT") == "" and "PR 7" in outputs("GITHUB_STEP_SUMMARY")
 
 
+def test_failed_status_on_a_later_page_blocks(monkeypatch, outputs):
+    fake = FakeGh()
+    fake.late_statuses = [{"context": "dis", "state": "failure"}]
+    monkeypatch.setattr(g, "gh", fake)
+    assert g.main(["--repo", "a/b", "--pr", "7", "--merge"]) == 0
+    assert not [c for c in fake.calls if "PUT" in c] and "dis: failure" in outputs("GITHUB_STEP_SUMMARY")
+
+
 def test_stale_commit_is_ignored(monkeypatch, outputs):
     monkeypatch.setattr(g, "gh", FakeGh())
     assert g.main(["--repo", "a/b", "--sha", "eski", "--merge"]) == 0
@@ -168,6 +184,9 @@ def test_every_deploy_path_tests_first_and_skips_old_versions():
     assert "ci.yml" in jobs["test"] and "needs: test" in jobs["kontrol"] and "commits/HEAD" in jobs["kontrol"]
     assert "needs: kontrol" in jobs["yayinla"] and "needs.kontrol.outputs.yayinla == 'true'" in jobs["yayinla"]
     assert [n for n, body in jobs.items() if "spacefast@" in body] == ["yayinla"]
+    send = jobs["yayinla"].split("- name: Spacefast'e gönder")[1]
+    assert send.index("commits/HEAD") < send.index("spacefast@"), "gönderimden hemen önce sürüm yeniden denetlenmeli"
+    assert "docker/seed/umrebul.sqlite3" in jobs["yayinla"], "önbellek yoksa başlangıç verisiyle başlanmalı"
     assert not [p.name for p in WF.glob("*.yml") if p.name != "yayinla.yml" and "spacefast@" in p.read_text("utf-8")]
 
 

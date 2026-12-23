@@ -47,6 +47,7 @@ test("searchTours: direct=false aktarmalı uçuşları getirir, parametre yoksa 
   const ids = (q) => searchTours(list, q).items.map((t) => t.id).sort();
   assert.deepEqual(ids("direct=true"), ["d"]);
   assert.deepEqual(ids("direct=false"), ["a"]);
+  for (const yes of ["1", "t", "y", "yes", "on", "True"]) assert.deepEqual(ids(`direct=${yes}`), ["d"]); // FastAPI'nin kabul ettikleri
   assert.deepEqual(ids(""), ["a", "b", "d"]);
 });
 

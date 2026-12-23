@@ -100,8 +100,14 @@ def strip_personal(db, sources: list[dict]) -> None:
     Silinenlerin dosyadan gerçekten çıktığı doğrulanamazsa RuntimeError verir.
     """
     full = db.registry_text()
-    ok = [s for s in sources if verify(full, s["name"], s.get("tursab_no"))[0]]
-    db.set_meta("registry_text", " ".join(f"{i} {s.get('tursab_no') or '0000'} {s['name'].upper()}" for i, s in enumerate(ok, 1)))
+    kept = []
+    for s in sources:
+        found, note = verify(full, s["name"], s.get("tursab_no"))
+        if found:
+            # verify() isimde "ANAHTAR KELİMELER TURIZM" arar; kısa adlar (Nil Tur) ancak bu biçimde yeniden eşleşir
+            words = " ".join(_key_tokens(s["name"])).upper()
+            kept.append(f"{len(kept) + 1} {s['tursab_no'] if 'belge' in note else '0000'} {words + ' TURIZM' if words else s['name'].upper()}")
+    db.set_meta("registry_text", " ".join(kept))
     with db.lock:
         db.conn.execute("DELETE FROM agencies")
         db.conn.execute("DELETE FROM meta WHERE key='registry_updated'")
